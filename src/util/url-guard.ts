@@ -23,3 +23,20 @@ export function assertPublicHttpsUrl(raw: string): void {
     throw new Error(`endpoint must be a public https URL, got: ${raw}`);
   }
 }
+
+/**
+ * Target-URL policy. Default: public HTTPS only (SSRF-safe). With allowLocal
+ * (opt-in, for testing or self-hosted agents on a trusted network), any http(s)
+ * URL is permitted — never enable this on a public multi-tenant deployment.
+ */
+export function isAllowedTargetUrl(raw: string, opts: { allowLocal?: boolean } = {}): boolean {
+  if (opts.allowLocal) {
+    try {
+      const u = new URL(raw);
+      return u.protocol === 'http:' || u.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }
+  return isPublicHttpsUrl(raw);
+}

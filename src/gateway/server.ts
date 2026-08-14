@@ -2,14 +2,18 @@ import express, { type Express, type Request, type Response } from 'express';
 import type { AuditService, AuditRequest } from '../service/audit-service.js';
 import { PaymentRequiredError, OwnershipError } from '../service/audit-service.js';
 import type { FileReportStore } from '../attestation/report-store.js';
-import { isPublicHttpsUrl } from '../util/url-guard.js';
+import { isAllowedTargetUrl } from '../util/url-guard.js';
 
 const REQUIRED_FIELDS: (keyof AuditRequest)[] = [
   'targetAgentId', 'endpoint', 'communicationAddress', 'nonce', 'signature',
 ];
 const REPORT_ID = /^0x[0-9a-fA-F]{64}$/;
 
-export function createServer(deps: { service: AuditService; store: FileReportStore }): Express {
+export function createServer(deps: {
+  service: AuditService;
+  store: FileReportStore;
+  allowLocalTargets?: boolean;   // opt-in: permit http/localhost targets (testing / trusted self-host)
+}): Express {
   const app = express();
   app.use(express.json({ limit: '64kb' }));
 
@@ -24,7 +28,7 @@ export function createServer(deps: { service: AuditService; store: FileReportSto
       res.status(400).json({ error: `missing fields: ${missing.join(', ')}` });
       return;
     }
-    if (!isPublicHttpsUrl(body.endpoint!)) {
+    if (!isAllowedTargetUrl(body.endpoint!, { allowLocal: deps.allowLocalTargets })) {
       res.status(400).json({ error: 'endpoint must be a public https URL' });
       return;
     }

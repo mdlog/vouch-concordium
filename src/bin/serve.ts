@@ -4,7 +4,11 @@ import { createServer } from '../gateway/server.js';
 
 const env = loadEnv();
 const { service, store } = buildAuditService(env);
-const app = createServer({ service, store });
+const app = createServer({
+  service,
+  store,
+  allowLocalTargets: process.env.VOUCH_ALLOW_LOCAL_TARGETS === '1',
+});
 
 app.listen(env.port, () => {
   // eslint-disable-next-line no-console

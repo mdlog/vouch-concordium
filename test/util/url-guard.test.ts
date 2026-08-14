@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isPublicHttpsUrl } from '../../src/util/url-guard.js';
+import { isPublicHttpsUrl, isAllowedTargetUrl } from '../../src/util/url-guard.js';
 
 describe('isPublicHttpsUrl', () => {
   it('accepts a public https URL', () => {
@@ -20,5 +20,17 @@ describe('isPublicHttpsUrl', () => {
   });
   it('rejects garbage', () => {
     expect(isPublicHttpsUrl('not a url')).toBe(false);
+  });
+});
+
+describe('isAllowedTargetUrl', () => {
+  it('defaults to the strict public-https policy', () => {
+    expect(isAllowedTargetUrl('https://agent.example.com')).toBe(true);
+    expect(isAllowedTargetUrl('http://127.0.0.1:8080')).toBe(false);
+  });
+  it('permits http/localhost only when allowLocal is set', () => {
+    expect(isAllowedTargetUrl('http://127.0.0.1:8080', { allowLocal: true })).toBe(true);
+    expect(isAllowedTargetUrl('http://localhost/x', { allowLocal: true })).toBe(true);
+    expect(isAllowedTargetUrl('ftp://x', { allowLocal: true })).toBe(false);
   });
 });
