@@ -68,7 +68,7 @@ curl https://<host>/reports/<feedbackHash>.json     # the signed report
 ## Go-live checklist
 
 - [ ] Testnet3 end-to-end passes (register → pay → audit → `giveFeedback` tx confirmed → report served)
-- [x] `giveFeedback` accepts an arbitrary evaluator — confirmed via simulation (`npm run probe:registry`); duplicate-feedback behavior still worth a testnet check
+- [x] `giveFeedback` works on testnet3 — confirmed by a **real tx** (`npm run onchain:testnet`): tx `0xcf660d…5383`, block 15914751, ReputationRegistry, status success, `getSummary` reads it back. Faucet (accepts a pasted EVM address): `https://bridge.testnet3.goat.network/faucet`
 - [ ] Dedicated signing key; funds limited to operating gas
 - [ ] Reverse proxy adds **rate limiting** on `/audit` (createInvoice is not paywalled — the audit itself is)
 - [ ] `VOUCH_PUBLIC_BASE_URL` is HTTPS and reports are publicly fetchable
