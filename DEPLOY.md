@@ -31,10 +31,13 @@ npm run register -- https://<your-host>/agent.json
 Prints the tx hash. Confirm it on `https://explorer.goat.network`. This is the
 `register(agentURI)` call against the IdentityRegistry; it costs gas.
 
-> **Verify before mainnet:** the ReputationRegistry may enforce anti-spam / caller
-> rules on `giveFeedback`. Do a testnet3 `giveFeedback` dry-run (audit a throwaway
-> agent) and confirm the tx lands before spending mainnet gas. This is the one
-> registry behavior we could not confirm statically.
+> **`giveFeedback` caller rules — CONFIRMED permissionless (2026-08-14).** A static
+> `eth_call` simulation of `giveFeedback` from an unfunded arbitrary caller against an
+> existing agentId does **not** revert on either testnet3 or mainnet
+> (`npm run probe:registry`). An independent evaluator can attest without prior
+> interaction. Still recommended before mainnet: one real testnet3 dry-run to confirm
+> gas/nonce and whether a *duplicate* feedback (same caller+agent+tag) is rejected —
+> the only aspect a fresh-caller simulation cannot show.
 
 ## Step 4 — Run
 
@@ -55,7 +58,7 @@ curl https://<host>/reports/<feedbackHash>.json     # the signed report
 ## Go-live checklist
 
 - [ ] Testnet3 end-to-end passes (register → pay → audit → `giveFeedback` tx confirmed → report served)
-- [ ] `giveFeedback` anti-spam behavior confirmed on testnet3 (see Step 3 note)
+- [x] `giveFeedback` accepts an arbitrary evaluator — confirmed via simulation (`npm run probe:registry`); duplicate-feedback behavior still worth a testnet check
 - [ ] Dedicated signing key; funds limited to operating gas
 - [ ] Reverse proxy adds **rate limiting** on `/audit` (createInvoice is not paywalled — the audit itself is)
 - [ ] `VOUCH_PUBLIC_BASE_URL` is HTTPS and reports are publicly fetchable

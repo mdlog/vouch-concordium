@@ -306,7 +306,7 @@ Isolasi: Probe Engine harus berjalan dalam sandbox jaringan/proses terpisah — 
 **MASIH TERBUKA:**
 
 5. **Program builder** — deadline, syarat KYC, kriteria seleksi (form 10 halaman perlu dibaca lewat browser).
-6. ✅ **Model `giveFeedback` terjawab** (dari ABI agentkit) — permissionless-by-attribution, memetakan 1:1 ke verdict (§10). Sisa: cek aturan anti-spam per-implementasi saat build.
+6. ✅ **Model `giveFeedback` terjawab & DIVERIFIKASI on-chain** (14 Aug) — simulasi `eth_call` dari caller acak tak berdana terhadap agentId yang ada TIDAK revert di testnet3 & mainnet (`npm run probe:registry`). **Permissionless-by-attribution terkonfirmasi**, memetakan 1:1 ke verdict (§10). Sisa kecil: perilaku feedback duplikat (caller+agent+tag sama) — hanya bisa dilihat dgn dry-run gas nyata.
 7. **Denominasi & besaran tarif audit** — tetapkan angka dalam USDC/USDT GOAT.
 8. **Program builder** — deadline, KYC, kriteria (form 10 halaman perlu dibuka lewat browser).
 

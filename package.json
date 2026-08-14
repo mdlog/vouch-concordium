@@ -10,7 +10,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "serve": "tsx src/bin/serve.ts",
-    "register": "tsx src/bin/register-vouch.ts"
+    "register": "tsx src/bin/register-vouch.ts",
+    "probe:registry": "tsx scripts/probe-registry.ts"
   },
   "devDependencies": {
     "@types/express": "^4.17.25",
