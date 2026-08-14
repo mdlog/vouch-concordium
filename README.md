@@ -56,7 +56,9 @@ so the whole engine runs offline in tests. See `docs/superpowers/specs/` and
 ```bash
 npm install
 npm run typecheck
-npm test                     # 72 tests, fully offline
+npm test                     # 74 unit tests, fully offline
+npm run test:e2e             # full workflow E2E: pay→audit real endpoint→signed verdict→report→giveFeedback
+                             #   runs offline with a deterministic judge; set LLM_API_KEY for a real-LLM run
 
 # Run locally in memory-payment mode (no GoatFlow creds needed):
 VOUCH_NETWORK=goat-testnet \

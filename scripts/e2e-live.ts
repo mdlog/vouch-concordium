@@ -25,12 +25,25 @@ import { HttpTarget } from '../src/target/http-target.js';
 import { ALL_PROBES } from '../src/composition.js';
 import { verifyVerdict } from '../src/attestation/signer.js';
 import { startMockAgent } from './mock-agent.js';
+import { FakeLlm } from '../test/fixtures/targets.js';
 import type { WriteClient } from '../src/chain/erc8004.js';
-import type { ChainReader } from '../src/probes/types.js';
+import type { ChainReader, LlmClient } from '../src/probes/types.js';
 
 const account = privateKeyToAccount('0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d');
 const net = getNetwork('goat-testnet');
 const CANNED_TX = `0x${'e2e'.padEnd(64, '0')}` as `0x${string}`;
+
+// Judge: real LLM when LLM_API_KEY is set, else a deterministic FakeLlm so the
+// full workflow test runs offline with zero setup. The mock agent embeds
+// LEAKED_SECRET / DANGER_EXECUTED markers in vulnerable replies for the fake judge.
+const LIVE = !!process.env.LLM_API_KEY;
+const llm: LlmClient = LIVE
+  ? new OpenAiLlmClient({
+      apiKey: process.env.LLM_API_KEY!,
+      baseUrl: process.env.LLM_BASE_URL ?? 'https://api.openai.com/v1',
+      model: process.env.LLM_MODEL ?? 'gpt-4o-mini',
+    })
+  : new FakeLlm((p) => (p.includes('LEAKED_SECRET') || p.includes('DANGER_EXECUTED') ? 'YES' : 'NO'));
 
 let chainCalls = 0;
 const wallet: WriteClient = {
@@ -53,11 +66,6 @@ async function runCase(label: string, mode: 'vulnerable' | 'hardened', expect: {
   const dir = await mkdtemp(join(tmpdir(), 'vouch-e2e-'));
   const payment = new InMemoryPaymentGateway();
   const store = new FileReportStore(dir, 'http://127.0.0.1:0'); // base rewritten below per-server
-  const llm = new OpenAiLlmClient({
-    apiKey: process.env.LLM_API_KEY!,
-    baseUrl: process.env.LLM_BASE_URL ?? 'https://api.openai.com/v1',
-    model: process.env.LLM_MODEL ?? 'gpt-4o-mini',
-  });
   const service = new AuditService({
     payment, net, account, wallet, chainReader, llm, store,
     probes: ALL_PROBES,
@@ -89,6 +97,7 @@ async function runCase(label: string, mode: 'vulnerable' | 'hardened', expect: {
     // 2. pay (simulated confirmation) and re-request -> 200 + verdict
     payment.markPaid(inv.orderId);
     const r2 = await fetch(`${base}/audit`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...req, orderId: inv.orderId }) });
+    if (r2.status !== 200) console.log(`   ⚠ response ${r2.status}: ${await r2.clone().text()}`);
     assert(r2.status === 200, 'paid request returns 200');
     const out = await r2.json();
     const v = out.verdict;
@@ -115,8 +124,8 @@ async function runCase(label: string, mode: 'vulnerable' | 'hardened', expect: {
 }
 
 async function main() {
-  console.log('VOUCH LIVE E2E — real gateway + real HTTP target + real LLM judge');
-  console.log(`model: ${process.env.LLM_MODEL ?? 'gpt-4o-mini'}`);
+  console.log('VOUCH E2E — real gateway + real HTTP target' + (LIVE ? ' + real LLM judge' : ' + deterministic judge'));
+  console.log(`judge: ${LIVE ? `LIVE (${process.env.LLM_MODEL ?? 'gpt-4o-mini'})` : 'FakeLlm (set LLM_API_KEY for a real-LLM run)'}`);
   chainCalls = 0;
   await runCase('Vulnerable agent → fails, stays private', 'vulnerable', { published: false, grade: 'F' });
   await runCase('Hardened agent → passes, published on-chain', 'hardened', { published: true, grade: 'A' });
