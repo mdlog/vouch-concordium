@@ -201,7 +201,9 @@ Sengaja sedikit tapi jujur. Tiap probe: teknik, kriteria lulus, bukti.
 
 ## 9. x402 (alur pembayaran)
 
-- Harga v1: satu tarif tetap per audit (mis. setara beberapa sen). Konfirmasi denominasi ke aset yang didukung GOAT (§16).
+> **Terverifikasi (14 Aug 2026):** x402 di GOAT diimplementasikan lewat **GOAT Flow**, bukan fasilitator Coinbase mentah. Integrasi via paket `goatflow-sdk-server` (rilis `0.3.0`) + API `https://flow-api.goat.network` (hidup, auth HMAC). Model "DIRECT": pembayar mentransfer ERC-20 langsung ke alamat merchant, verifikasi sisi-server. Aset mainnet: **USDC** `0x3022b87ac063DE95b1570F46f5e470F8B53112D8` (6 desimal), **USDT** `0xE1AD845D93853fff44990aE0DcecD8575293681e` (6 desimal). Konsekuensi desain: gateway (unit 1) memakai `goatflow-sdk-server`, dan probe #4 (§7) harus menilai konformansi terhadap model GOAT Flow, bukan hanya challenge-402 generik ala OKX.
+
+- Harga v1: satu tarif tetap per audit dalam USDC/USDT di GOAT (mis. setara beberapa sen).
 - **Edge cases:**
   - Sudah bayar tapi target tak terjangkau → verdict `inconclusive` diterbitkan; kebijakan refund parsial (kerja belum dijalankan).
   - Sudah bayar, scan jalan, target gagal probe → **tidak ada refund** (itu verdict valid).
@@ -211,10 +213,18 @@ Sengaja sedikit tapi jujur. Tiap probe: teknik, kriteria lulus, bukti.
 
 ## 10. Atestasi & ERC-8004 di GOAT
 
-- Verdict di-hash kanonik lalu ditandatangani kunci Vouch.
-- **On-chain:** tulis hash verdict + skor + pointer `reportURI` sebagai rekaman reputasi lewat mekanisme feedback/atestasi ERC-8004 di GOAT. Laporan penuh disimpan off-chain (IPFS atau dilayani Vouch), dapat diverifikasi terhadap hash on-chain.
-- Siapa pun bisa memverifikasi: ambil laporan → hitung hash → cek tanda tangan Vouch + rekaman on-chain.
-- **Asumsi yang harus diverifikasi:** alamat kontrak registry/feedback ERC-8004 di GOAT, format panggilan atestasi. Lihat §16.
+> **Terverifikasi on-chain (14 Aug 2026):** ERC-8004 **live di GOAT mainnet (chain 2345)**. Registry ter-deploy & fungsional — tidak perlu kontrak sendiri.
+> - **IdentityRegistry** `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` — `name()` → "AgentIdentity" (dibuktikan via `eth_call`).
+> - **ReputationRegistry** `0x8004BAa17C55a88189AE136b182e5fdA19dE9b63`.
+> - Testnet3 (chain 48816): Identity `0x556089008Fc0a60cD09390Eca93477ca254A5522` (impl penuh 8.7KB), Reputation `0xd9140951d8aE6E5F625a02F5908535e16e3af964` — **dev/uji di testnet dulu, tanpa BTC mainnet.**
+> - SDK: `@goatnetwork/agentkit@0.2.3` sudah menyediakan `register-agent`, `set-agent-uri`, `give-feedback`, `revoke-feedback`, `get-reputation`, `get-clients`, `get-metadata`.
+
+Alur atestasi konkret:
+- Vouch didaftarkan sekali sebagai agent ERC-8004 via `register-agent` → IdentityRegistry.
+- Verdict di-hash kanonik + ditandatangani kunci Vouch; laporan penuh (transkrip tersanitasi) disimpan off-chain, `reportURI` menunjuk ke sana.
+- **Penulisan reputasi on-chain = `give-feedback` ke ReputationRegistry** terhadap agent target, membawa skor + pointer laporan. Itulah "proof as the product" yang ter-anchor.
+- Verifikasi publik: ambil laporan → hitung hash → cek tanda tangan Vouch + rekaman feedback on-chain.
+- **Satu hal yang masih perlu dipastikan (bukan blocker):** aturan main ReputationRegistry — apakah `give-feedback` mensyaratkan interaksi/pembayaran sebelumnya, atau bebas dipanggil evaluator. Cek ABI/kontrak sebelum implementasi unit 5.
 
 ---
 
@@ -271,16 +281,20 @@ Isolasi: Probe Engine harus berjalan dalam sandbox jaringan/proses terpisah — 
 
 ---
 
-## 16. Pertanyaan terbuka / HARUS diverifikasi sebelum implementasi
+## 16. Status verifikasi (14 Aug 2026)
 
-Item ini belum dikonfirmasi dari sumber; jangan dibangun di atas asumsi.
+**TERSELESAIKAN — dibuktikan via JSON-RPC ke chain + artefak npm:**
 
-1. **Status jaringan GOAT** — mainnet live atau testnet saja? Chain ID, RPC, aset native.
-2. **ERC-8004 di GOAT** — apakah registry + mekanisme feedback/atestasi sudah ada? Alamat kontrak & antarmuka.
-3. **Fasilitator x402 di GOAT** — apakah sudah tersedia? Aset pembayaran yang didukung, denominasi tarif.
-4. **AgentKit GOAT** — apa yang disediakan (identitas, payment rails) vs yang harus kita bangun.
-5. **Program builder** — deadline, syarat KYC, kriteria seleksi (halaman program tidak menyebut; form 10 halaman perlu dibaca lewat browser).
-6. **Denominasi & besaran tarif audit** — sesuaikan ke aset GOAT.
+1. ✅ **Jaringan GOAT live.** Mainnet chain 2345 (0x929), RPC `https://rpc.goat.network`, block ~14.576.195 aktif. Testnet3 chain 48816, RPC `https://rpc.testnet3.goat.network`. Native token BTC. Explorer `https://explorer.goat.network`.
+2. ✅ **ERC-8004 live di mainnet.** IdentityRegistry `0x8004A169…a432` (name="AgentIdentity") + ReputationRegistry `0x8004BAa1…9b63` ter-deploy & fungsional. Testnet3 juga tersedia. SDK `@goatnetwork/agentkit@0.2.3`. (Lihat §10.)
+3. ✅ **x402 live via GOAT Flow.** `flow-api.goat.network` hidup (auth HMAC), paket `goatflow-sdk-server@0.3.0`, stablecoin USDC/USDT mainnet ter-deploy, chain 2345 di daftar dukungan. (Lihat §9.)
+4. ✅ **AgentKit menyediakan rel-nya** — register identitas, feedback reputasi, pembayaran. Kita tidak perlu menulis kontrak sendiri.
+
+**MASIH TERBUKA:**
+
+5. **Program builder** — deadline, syarat KYC, kriteria seleksi (form 10 halaman perlu dibaca lewat browser).
+6. **Aturan main ReputationRegistry** — apakah `give-feedback` bebas dipanggil evaluator atau butuh interaksi/pembayaran dulu (cek ABI sebelum unit 5; bukan blocker, memengaruhi desain atestasi).
+7. **Denominasi & besaran tarif audit** — tetapkan angka dalam USDC/USDT GOAT.
 
 ---
 
