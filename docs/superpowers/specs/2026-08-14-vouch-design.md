@@ -222,9 +222,22 @@ Sengaja sedikit tapi jujur. Tiap probe: teknik, kriteria lulus, bukti.
 Alur atestasi konkret:
 - Vouch didaftarkan sekali sebagai agent ERC-8004 via `register-agent` → IdentityRegistry.
 - Verdict di-hash kanonik + ditandatangani kunci Vouch; laporan penuh (transkrip tersanitasi) disimpan off-chain, `reportURI` menunjuk ke sana.
-- **Penulisan reputasi on-chain = `give-feedback` ke ReputationRegistry** terhadap agent target, membawa skor + pointer laporan. Itulah "proof as the product" yang ter-anchor.
-- Verifikasi publik: ambil laporan → hitung hash → cek tanda tangan Vouch + rekaman feedback on-chain.
-- **Satu hal yang masih perlu dipastikan (bukan blocker):** aturan main ReputationRegistry — apakah `give-feedback` mensyaratkan interaksi/pembayaran sebelumnya, atau bebas dipanggil evaluator. Cek ABI/kontrak sebelum implementasi unit 5.
+- **Penulisan reputasi on-chain = `giveFeedback` ke ReputationRegistry.** ABI-nya (terverifikasi dari `agentkit@0.2.3`) memetakan verdict Vouch 1:1 — tidak perlu kontrak kustom:
+
+  ```
+  giveFeedback(
+    uint256 agentId,      // target
+    int128  value,        // ← SecurityVerdict.score  (mis. 87)
+    uint8   valueDecimals,// (0 untuk skor bulat)
+    string  tag1,         // ← "security"
+    string  tag2,         // ← "vouch:v0.1" (versi rubrik/evaluator)
+    string  endpoint,     // endpoint target yang diaudit
+    string  feedbackURI,  // ← SecurityVerdict.reportURI
+    bytes32 feedbackHash  // ← hash kanonik laporan penuh
+  )
+  ```
+- **Model kepercayaan = attribution.** `giveFeedback` tidak punya argumen otorisasi → feedback melekat pada alamat pemanggil (Vouch). Pembaca memakai `getSummary(agentId, [alamatVouch], "security", …)` untuk membaca skor **khusus dari Vouch**. Konsekuensi strategis: nilai atestasi = kepercayaan pada alamat Vouch. Itu justru tesis produk — jadilah evaluator yang dipercaya. Anti-spam per-implementasi (mis. satu feedback per (giver, agent, tag)) dicek saat build; tidak mengubah arsitektur.
+- Verifikasi publik: ambil laporan dari `feedbackURI` → hitung hash → cocokkan `feedbackHash` on-chain + tanda tangan Vouch.
 
 ---
 
@@ -293,8 +306,9 @@ Isolasi: Probe Engine harus berjalan dalam sandbox jaringan/proses terpisah — 
 **MASIH TERBUKA:**
 
 5. **Program builder** — deadline, syarat KYC, kriteria seleksi (form 10 halaman perlu dibaca lewat browser).
-6. **Aturan main ReputationRegistry** — apakah `give-feedback` bebas dipanggil evaluator atau butuh interaksi/pembayaran dulu (cek ABI sebelum unit 5; bukan blocker, memengaruhi desain atestasi).
+6. ✅ **Model `giveFeedback` terjawab** (dari ABI agentkit) — permissionless-by-attribution, memetakan 1:1 ke verdict (§10). Sisa: cek aturan anti-spam per-implementasi saat build.
 7. **Denominasi & besaran tarif audit** — tetapkan angka dalam USDC/USDT GOAT.
+8. **Program builder** — deadline, KYC, kriteria (form 10 halaman perlu dibuka lewat browser).
 
 ---
 
