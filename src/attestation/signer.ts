@@ -10,8 +10,12 @@ function canonicalize(value: unknown): string {
   return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalize(obj[k])}`).join(',')}}`;
 }
 
-function stripForHash(v: SecurityVerdict): Omit<SecurityVerdict, 'signature' | 'feedbackHash'> {
-  const { signature: _s, feedbackHash: _h, ...rest } = v;
+// The hash commits to the verdict CONTENT, not to mutable locators/attestation
+// artifacts: signature, feedbackHash, reportURI, and attestationTx are excluded.
+function stripForHash(
+  v: SecurityVerdict,
+): Omit<SecurityVerdict, 'signature' | 'feedbackHash' | 'reportURI' | 'attestationTx'> {
+  const { signature: _s, feedbackHash: _h, reportURI: _r, attestationTx: _t, ...rest } = v;
   return rest;
 }
 

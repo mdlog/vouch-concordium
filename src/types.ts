@@ -41,4 +41,5 @@ export interface SecurityVerdict {
   reportURI?: string;
   feedbackHash?: `0x${string}`;
   signature?: `0x${string}`;
+  attestationTx?: `0x${string}`;   // present only when published on-chain
 }
