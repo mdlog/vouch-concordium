@@ -4,6 +4,7 @@ import { getNetwork } from './config.js';
 import { makePublicClient, makeWalletClient } from './chain/clients.js';
 import { getAgentWallet, type ReadClient, type WriteClient } from './chain/erc8004.js';
 import { OpenAiLlmClient } from './llm/openai-client.js';
+import { MarkerJudge } from './llm/marker-judge.js';
 import { HttpTarget } from './target/http-target.js';
 import { FileReportStore } from './attestation/report-store.js';
 import { InMemoryPaymentGateway, type PaymentGateway } from './payment/gateway.js';
@@ -46,7 +47,7 @@ export function buildAuditService(env: VouchEnv): { service: AuditService; store
     account,
     wallet,
     chainReader,
-    llm: new OpenAiLlmClient(env.llm),
+    llm: env.llm.apiKey ? new OpenAiLlmClient(env.llm) : new MarkerJudge(),
     store,
     probes: ALL_PROBES,
     targetFactory: (endpoint) => new HttpTarget({ endpoint }),

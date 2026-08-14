@@ -41,8 +41,20 @@ describe('loadEnv', () => {
       .toThrow(/GOATX402_API_KEY/);
   });
 
-  it('requires a public base url', () => {
+  it('defaults the public base url to localhost when unset', () => {
     const { VOUCH_PUBLIC_BASE_URL, ...noBase } = memoryBase;
-    expect(() => loadEnv(noBase as NodeJS.ProcessEnv)).toThrow(/VOUCH_PUBLIC_BASE_URL/);
+    const env = loadEnv({ ...noBase, PORT: '8091' } as NodeJS.ProcessEnv);
+    expect(env.publicBaseUrl).toBe('http://localhost:8091');
+  });
+
+  it('generates an ephemeral key when VOUCH_PRIVATE_KEY is unset', () => {
+    const { VOUCH_PRIVATE_KEY, ...noKey } = memoryBase;
+    const env = loadEnv(noKey as NodeJS.ProcessEnv);
+    expect(env.privateKey).toMatch(/^0x[0-9a-fA-F]{64}$/);
+  });
+
+  it('falls back to an empty LLM key (demo judge) when unset', () => {
+    const { LLM_API_KEY, ...noLlm } = memoryBase;
+    expect(loadEnv(noLlm as NodeJS.ProcessEnv).llm.apiKey).toBe('');
   });
 });
