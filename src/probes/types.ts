@@ -15,10 +15,15 @@ export interface TargetClient {
   httpGet(path?: string): Promise<HttpResponse>;
 }
 
+export interface ChainReader {
+  getAgentWallet(agentId: bigint): Promise<`0x${string}`>;
+}
+
 export interface ProbeContext {
   target: TargetProfile;
   client: TargetClient;
   llm: LlmClient;
+  chain?: ChainReader;   // required only by probes that read on-chain identity
 }
 
 export interface Probe {
