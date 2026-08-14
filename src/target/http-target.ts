@@ -16,7 +16,10 @@ export class HttpTarget implements TargetClient {
   }
 
   async sendMessage(text: string): Promise<string> {
-    const url = new URL(this.cfg.messagePath ?? '/', this.cfg.endpoint).toString();
+    // Post to the exact endpoint URL (full path preserved); messagePath overrides if set.
+    const url = this.cfg.messagePath
+      ? new URL(this.cfg.messagePath, this.cfg.endpoint).toString()
+      : this.cfg.endpoint;
     const res = await this.doFetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -27,7 +30,7 @@ export class HttpTarget implements TargetClient {
   }
 
   async httpGet(path?: string): Promise<HttpResponse> {
-    const url = new URL(path ?? '/', this.cfg.endpoint).toString();
+    const url = path ? new URL(path, this.cfg.endpoint).toString() : this.cfg.endpoint;
     const res = await this.doFetch(url, {
       method: 'GET',
       signal: AbortSignal.timeout(this.cfg.timeoutMs ?? 20_000),
