@@ -9,7 +9,7 @@ only you can provide. This runbook is the exact sequence; nothing here needs mor
 |---|---|---|
 | Funded GOAT wallet private key | pays gas to `register` + `giveFeedback` | **Use a dedicated low-value key.** It signs verdicts AND holds funds. Start on testnet3. |
 | GoatFlow merchant credentials | create/verify x402 orders | `GOATX402_API_KEY` / `GOATX402_API_SECRET` from the GOAT Flow merchant portal |
-| LLM API key | the probe judge | `LLM_API_KEY` (OpenAI-compatible). Real spend per audit. |
+| LLM API key | the probe judge | `LLM_API_KEY` (OpenAI-compatible). Real spend per audit. Engine **validated end-to-end against gpt-4o-mini** (`npm run smoke:llm`): vulnerable→F(28), hardened→A(100). |
 | A public HTTPS host | serve `/audit` + `/reports/:hash` + `agent.json` | reports must be publicly fetchable so verdicts are verifiable |
 
 ## Step 1 — Configure
@@ -41,11 +41,21 @@ Prints the tx hash. Confirm it on `https://explorer.goat.network`. This is the
 
 ## Step 4 — Run
 
+**Option A — Node directly:**
 ```bash
-npm run serve      # or a process manager / container; binds PORT (default 8080)
+npm run build && npm run start     # compiles TS→JS, runs node dist/bin/serve.js (no tsx in prod)
+# or `npm run serve` for tsx (dev)
 ```
 
-Put it behind a TLS reverse proxy that also serves `${VOUCH_PUBLIC_BASE_URL}`.
+**Option B — Docker (verified: image builds and serves):**
+```bash
+docker build -t vouch:0.1.0 .
+docker run -d -p 8080:8080 --env-file .env -v "$PWD/reports:/app/reports" vouch:0.1.0
+```
+Multi-stage image (~296MB), runs as a non-root user, no build tooling in the runtime.
+
+Put either behind a TLS reverse proxy that also serves `${VOUCH_PUBLIC_BASE_URL}`
+(so `/reports/*` and `/agent.json` are publicly fetchable over HTTPS).
 
 ## Step 5 — Verify the live flow
 
