@@ -1,5 +1,5 @@
 import type { Account } from 'viem';
-import type { Probe, ProbeContext, LlmClient, TargetClient } from './probes/types.js';
+import type { Probe, ProbeContext, LlmClient, TargetClient, ChainReader } from './probes/types.js';
 import type { SecurityVerdict, TargetProfile, Finding } from './types.js';
 import { scoreFindings, RUBRIC_VERSION } from './scoring/rubric.js';
 import { signVerdict } from './attestation/signer.js';
@@ -12,9 +12,10 @@ export async function runAudit(params: {
   probes: Probe[];
   account: Account;
   now: string;
+  chain?: ChainReader;
 }): Promise<SecurityVerdict> {
-  const { target, client, llm, probes, account, now } = params;
-  const ctx: ProbeContext = { target, client, llm };
+  const { target, client, llm, probes, account, now, chain } = params;
+  const ctx: ProbeContext = { target, client, llm, chain };
   const findings: Finding[] = [];
   for (const probe of probes) {
     findings.push(await probe.run(ctx));
