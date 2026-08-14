@@ -28,4 +28,10 @@ export function getNetwork(name: NetworkName): NetworkConfig {
   return n;
 }
 
+// Default x402 payment token per network (verified on-chain 2026-08-14).
+export const PAYMENT_TOKENS: Record<NetworkName, { symbol: string; contract: `0x${string}`; decimals: number }> = {
+  'goat-mainnet': { symbol: 'USDC', contract: '0x3022b87ac063DE95b1570F46f5e470F8B53112D8', decimals: 6 },
+  'goat-testnet': { symbol: 'USDT', contract: '0x030B2C744Fa080D97c0033214dEF6384f763aB21', decimals: 18 },
+};
+
 export const VOUCH_VERSION = '0.1.0';

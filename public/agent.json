@@ -1,0 +1,18 @@
+{
+  "name": "Vouch",
+  "role": "evaluator",
+  "version": "0.1.0",
+  "description": "Security attestation for AI agents. Pay via x402, get a signed ERC-8004 reputation verdict scoring an agent against adversarial probes (prompt-injection, secret-boundary, tool blast-radius, x402 conformance, identity consistency).",
+  "erc8004": { "standard": "ERC-8004", "rubricVersion": "2026.08" },
+  "services": [
+    {
+      "id": "security-audit",
+      "endpoint": "https://REPLACE_WITH_PUBLIC_BASE_URL/audit",
+      "payment": { "protocol": "x402", "facilitator": "goat-flow" },
+      "method": "POST"
+    }
+  ],
+  "verification": {
+    "howto": "Fetch feedbackURI, canonicalize the verdict excluding signature/feedbackHash/reportURI/attestationTx, keccak256 it, then check Vouch's signature and the on-chain ReputationRegistry.giveFeedback record."
+  }
+}
