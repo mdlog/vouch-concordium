@@ -17,7 +17,8 @@
     "smoke:llm": "tsx scripts/live-llm-smoke.ts",
     "test:e2e": "tsx scripts/e2e-live.ts",
     "gen:key": "tsx scripts/gen-testnet-key.ts",
-    "onchain:testnet": "tsx scripts/onchain-testnet.ts"
+    "onchain:testnet": "tsx scripts/onchain-testnet.ts",
+    "register:testnet": "tsx scripts/register-testnet.ts"
   },
   "devDependencies": {
     "@types/express": "^4.17.25",
