@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vouch — Security ratings for AI agents</title>
+<meta name="description" content="An ERC-8004 evaluator that audits AI agents against adversarial attacks and writes signed security verdicts on-chain. Live on GOAT testnet3." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#09090b; --bg2:#101013; --bg3:#17171c; --line:#26262e; --line2:#33333d;
+    --text:#f3f2ee; --muted:#8b8b95; --faint:#5b5b64;
+    --gold:#f5c518; --gold-soft:rgba(245,197,24,.14);
+    --pass:#35c46a; --fail:#f5484b;
+    --A:#35c46a; --B:#9bd24e; --C:#f5c518; --D:#f5883c; --F:#f5484b;
+    --disp:'Bricolage Grotesque',sans-serif; --body:'Hanken Grotesk',sans-serif; --mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--text); font-family:var(--body);
+    -webkit-font-smoothing:antialiased; line-height:1.5; overflow-x:hidden;
+  }
+  /* grain + vignette overlay */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  body::after{
+    content:""; position:fixed; inset:0; z-index:1; pointer-events:none;
+    background:radial-gradient(120% 80% at 50% -10%, transparent 40%, rgba(0,0,0,.6) 100%);
+  }
+  ::selection{background:var(--gold); color:#000}
+  a{color:inherit; text-decoration:none}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px; position:relative; z-index:2}
+  .mono{font-family:var(--mono)}
+
+  /* nav */
+  nav{position:sticky; top:0; z-index:50; backdrop-filter:blur(12px);
+    background:rgba(9,9,11,.72); border-bottom:1px solid var(--line)}
+  .nav-in{display:flex; align-items:center; justify-content:space-between; height:64px}
+  .brand{display:flex; align-items:center; gap:10px; font-family:var(--disp); font-weight:800; letter-spacing:-.02em; font-size:19px}
+  .brand .mark{width:22px;height:22px;display:inline-block;color:var(--gold)}
+  .nav-links{display:flex; gap:28px; align-items:center; font-family:var(--mono); font-size:12.5px; letter-spacing:.02em; color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .nav-links .cta{color:#000; background:var(--gold); padding:9px 16px; border-radius:2px; font-weight:700}
+  .nav-links .cta:hover{color:#000; filter:brightness(1.08)}
+  @media(max-width:720px){ .nav-links a:not(.cta){display:none} }
+
+  /* hero */
+  header.hero{position:relative; padding:96px 0 64px; overflow:hidden}
+  .hero-grid{position:absolute; inset:0; z-index:0; opacity:.4;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:56px 56px; -webkit-mask-image:radial-gradient(80% 55% at 50% 30%,#000 30%,transparent 75%); mask-image:radial-gradient(80% 55% at 50% 30%,#000 30%,transparent 75%)}
+  .eyebrow{font-family:var(--mono); font-size:12px; letter-spacing:.18em; color:var(--gold); text-transform:uppercase; display:inline-flex; align-items:center; gap:10px; margin-bottom:26px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--gold); box-shadow:0 0 0 0 var(--gold); animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,197,24,.6)}70%{box-shadow:0 0 0 8px rgba(245,197,24,0)}100%{box-shadow:0 0 0 0 rgba(245,197,24,0)}}
+  h1.title{font-family:var(--disp); font-weight:800; letter-spacing:-.035em; line-height:.98;
+    font-size:clamp(44px,8vw,88px); max-width:14ch}
+  h1.title em{font-style:normal; color:var(--gold)}
+  .lede{margin-top:26px; max-width:56ch; font-size:clamp(16px,2.1vw,19px); color:#cfcfca}
+  .hero-cta{margin-top:36px; display:flex; gap:14px; flex-wrap:wrap; align-items:center}
+  .btn{font-family:var(--mono); font-size:13px; font-weight:700; letter-spacing:.02em; padding:13px 22px; border-radius:2px; border:1px solid var(--line2); background:var(--bg2); color:var(--text); cursor:pointer; transition:.15s; display:inline-flex; gap:9px; align-items:center}
+  .btn:hover{border-color:var(--faint); transform:translateY(-1px)}
+  .btn.gold{background:var(--gold); color:#000; border-color:var(--gold)}
+  .btn.gold:hover{filter:brightness(1.08)}
+
+  /* live proof strip */
+  .proof{margin-top:48px; border:1px solid var(--line); background:linear-gradient(180deg,var(--bg2),var(--bg)); border-radius:4px; display:grid; grid-template-columns:repeat(4,1fr)}
+  .proof .cell{padding:18px 20px; border-right:1px solid var(--line)}
+  .proof .cell:last-child{border-right:0}
+  .proof .k{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; color:var(--faint); text-transform:uppercase}
+  .proof .v{font-family:var(--mono); font-size:14px; margin-top:8px; color:var(--text); word-break:break-all}
+  .proof .v a{color:var(--gold); border-bottom:1px dotted rgba(245,197,24,.5)}
+  .proof .v .ok{color:var(--pass)}
+  @media(max-width:720px){ .proof{grid-template-columns:1fr 1fr} .proof .cell:nth-child(2){border-right:0} }
+
+  section{padding:80px 0; position:relative}
+  .sec-tag{font-family:var(--mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin-bottom:14px}
+  .sec-h{font-family:var(--disp); font-weight:700; letter-spacing:-.03em; font-size:clamp(28px,4.4vw,42px); line-height:1.05; max-width:20ch}
+  .sec-sub{margin-top:16px; color:var(--muted); max-width:60ch}
+
+  /* audit console */
+  #audit{border-top:1px solid var(--line)}
+  .console{margin-top:34px; border:1px solid var(--line2); border-radius:6px; background:var(--bg2); overflow:hidden; box-shadow:0 30px 80px -40px rgba(0,0,0,.9)}
+  .console-bar{display:flex; align-items:center; gap:8px; padding:12px 16px; border-bottom:1px solid var(--line); background:var(--bg3)}
+  .console-bar .dotc{width:11px;height:11px;border-radius:50%;background:var(--line2)}
+  .console-bar .ttl{margin-left:8px; font-family:var(--mono); font-size:12px; color:var(--muted)}
+  .console-body{padding:22px}
+  .field{display:flex; gap:10px; flex-wrap:wrap}
+  .field input{flex:1; min-width:240px; font-family:var(--mono); font-size:13.5px; padding:14px 16px; background:var(--bg); border:1px solid var(--line2); border-radius:3px; color:var(--text)}
+  .field input:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-soft)}
+  .samples{margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-family:var(--mono); font-size:12px; color:var(--faint)}
+  .chip{font-family:var(--mono); font-size:12px; padding:7px 13px; border:1px solid var(--line2); border-radius:999px; background:var(--bg); color:var(--muted); cursor:pointer; transition:.15s}
+  .chip:hover{border-color:var(--gold); color:var(--text)}
+  .chip.vuln:hover{border-color:var(--fail)}
+  .chip.hard:hover{border-color:var(--pass)}
+
+  /* readout */
+  .readout{margin-top:22px; font-family:var(--mono); font-size:13px; min-height:0}
+  .rline{display:flex; gap:12px; padding:7px 0; color:var(--muted); opacity:0; transform:translateX(-6px); animation:slidein .3s forwards}
+  @keyframes slidein{to{opacity:1; transform:none}}
+  .rline .arrow{color:var(--gold)}
+  .rline.done .arrow{color:var(--pass)}
+  .rline.bad .arrow{color:var(--fail)}
+  .rline .st{margin-left:auto; letter-spacing:.05em}
+  .rline.done .st{color:var(--pass)} .rline.bad .st{color:var(--fail)}
+  .blink{display:inline-block;width:8px;height:15px;background:var(--gold);vertical-align:-2px;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* verdict seal */
+  .verdict{margin-top:26px; opacity:0}
+  .verdict.show{animation:fadeup .5s forwards}
+  @keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .vcard{border:1px solid var(--line2); border-radius:8px; background:
+    radial-gradient(120% 120% at 100% 0, rgba(245,197,24,.06), transparent 45%), var(--bg3); overflow:hidden}
+  .vhead{display:flex; gap:26px; padding:26px; align-items:center; border-bottom:1px dashed var(--line2); flex-wrap:wrap}
+  .seal{position:relative; width:118px; height:118px; flex:0 0 auto; display:grid; place-items:center; border-radius:50%;
+    border:2px solid currentColor; box-shadow:0 0 0 6px rgba(255,255,255,.02), inset 0 0 30px rgba(0,0,0,.4)}
+  .seal::before{content:""; position:absolute; inset:8px; border-radius:50%; border:1px dotted currentColor; opacity:.5}
+  .seal .grade{font-family:var(--disp); font-weight:800; font-size:56px; line-height:1; letter-spacing:-.04em}
+  .seal-glow{filter:drop-shadow(0 0 24px currentColor)}
+  .vmeta{flex:1; min-width:220px}
+  .vmeta .score{font-family:var(--mono); font-size:14px; color:var(--muted)}
+  .vmeta .score b{color:var(--text); font-size:26px}
+  .vmeta .summary{font-family:var(--disp); font-weight:700; letter-spacing:-.02em; font-size:22px; margin-top:6px}
+  .vmeta .target{font-family:var(--mono); font-size:12px; color:var(--faint); margin-top:8px; word-break:break-all}
+  .stamp{margin-left:auto; align-self:flex-start; font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:6px 12px; border-radius:2px; border:1px solid currentColor; transform:rotate(3deg)}
+
+  .probes{padding:6px 26px 8px}
+  .prow{display:flex; align-items:flex-start; gap:14px; padding:15px 0; border-bottom:1px solid var(--line)}
+  .prow:last-child{border-bottom:0}
+  .picon{width:22px;height:22px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;font-size:12px;font-family:var(--mono);margin-top:1px}
+  .picon.ok{background:rgba(53,196,106,.14); color:var(--pass)}
+  .picon.no{background:rgba(245,72,75,.14); color:var(--fail)}
+  .pname{font-family:var(--mono); font-size:13.5px; font-weight:700}
+  .pdesc{color:var(--muted); font-size:13px; margin-top:2px}
+  .pevi{font-family:var(--mono); font-size:11.5px; color:var(--faint); margin-top:6px; word-break:break-word; border-left:2px solid var(--line2); padding-left:10px}
+  .psev{margin-left:auto; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); flex:0 0 auto; padding-top:2px}
+
+  .vfoot{padding:20px 26px; border-top:1px dashed var(--line2); display:flex; gap:18px; align-items:center; flex-wrap:wrap; background:rgba(0,0,0,.18)}
+  .sig{font-family:var(--mono); font-size:11.5px; color:var(--muted); word-break:break-all; flex:1; min-width:220px}
+  .sig .lab{color:var(--faint); letter-spacing:.1em; text-transform:uppercase; font-size:10px; display:block; margin-bottom:4px}
+  .sig b{color:var(--gold); font-weight:500}
+  .chainstat{font-family:var(--mono); font-size:12px; padding:9px 14px; border-radius:3px; border:1px solid var(--line2)}
+  .chainstat.pub{color:var(--pass); border-color:rgba(53,196,106,.4); background:rgba(53,196,106,.07)}
+  .chainstat.priv{color:var(--muted)}
+
+  /* probe explainer cards */
+  .cards{margin-top:40px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:6px; overflow:hidden}
+  .card{background:var(--bg2); padding:26px 24px; transition:.2s}
+  .card:hover{background:var(--bg3)}
+  .card .n{font-family:var(--mono); font-size:11px; color:var(--gold); letter-spacing:.1em}
+  .card h3{font-family:var(--disp); font-weight:700; letter-spacing:-.02em; font-size:18px; margin:14px 0 8px}
+  .card p{color:var(--muted); font-size:13.5px}
+
+  /* stack row */
+  .stack{margin-top:40px; display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+  .stack .s{border:1px solid var(--line); border-radius:6px; padding:26px; background:var(--bg2)}
+  .stack .s .big{font-family:var(--disp); font-weight:800; font-size:34px; letter-spacing:-.03em; color:var(--gold)}
+  .stack .s h4{font-family:var(--mono); font-size:13px; margin:12px 0 8px; letter-spacing:.02em}
+  .stack .s p{color:var(--muted); font-size:13px}
+  @media(max-width:720px){ .stack{grid-template-columns:1fr} }
+
+  /* onchain proof list */
+  .txs{margin-top:36px; display:flex; flex-direction:column; gap:14px}
+  .tx{display:flex; gap:18px; align-items:center; border:1px solid var(--line); border-radius:6px; padding:20px 22px; background:var(--bg2); flex-wrap:wrap}
+  .tx .badge{font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); border:1px solid var(--line2); border-radius:999px; padding:6px 12px; flex:0 0 auto}
+  .tx .desc{font-size:14px}
+  .tx .desc .h{font-family:var(--mono); font-size:12px; color:var(--muted); margin-top:5px; word-break:break-all}
+  .tx .desc .h a{color:var(--gold)}
+  .tx .ok{margin-left:auto; color:var(--pass); font-family:var(--mono); font-size:12px; flex:0 0 auto}
+
+  footer{border-top:1px solid var(--line); padding:44px 0; margin-top:40px}
+  .foot-in{display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:center; font-family:var(--mono); font-size:12px; color:var(--faint)}
+  .foot-in a:hover{color:var(--gold)}
+  .disclaimer{margin-top:14px; font-family:var(--mono); font-size:11px; color:var(--faint); max-width:70ch}
+
+  .reveal{opacity:0; transform:translateY(18px)}
+  .reveal.in{opacity:1; transform:none; transition:.7s cubic-bezier(.2,.7,.2,1)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-in">
+    <div class="brand"><span class="mark">✦</span> Vouch</div>
+    <div class="nav-links">
+      <a href="#audit">Run audit</a>
+      <a href="#how">How it works</a>
+      <a href="#proof">On-chain proof</a>
+      <a class="cta" href="#audit">Try it live →</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-grid"></div>
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span> ERC-8004 Evaluator · Live on GOAT testnet3</span>
+    <h1 class="title">Security ratings for AI agents. <em>Actually tested.</em></h1>
+    <p class="lede">Every agent marketplace shows a “security score” that nothing verifies — a drawing agent can read 5/5 on zero evidence. Vouch is the trust layer that fills it: pay per audit, we attack the agent with real adversarial probes, and write a signed verdict on-chain as ERC-8004 reputation.</p>
+    <div class="hero-cta">
+      <a class="btn gold" href="#audit">▶ Run a live audit</a>
+      <a class="btn" href="#how">See the 5 probes</a>
+    </div>
+
+    <div class="proof">
+      <div class="cell"><div class="k">Status</div><div class="v"><span class="ok">● Registered</span> · agent&nbsp;#352</div></div>
+      <div class="cell"><div class="k">Attestation tx</div><div class="v"><a href="https://explorer.testnet3.goat.network/tx/0xcf660d5676594e323b379e8d1acfca6339e07a79cffe38e67bad042bccdd5383" target="_blank" rel="noopener">0xcf660d…dd5383</a></div></div>
+      <div class="cell"><div class="k">Registry</div><div class="v">ReputationRegistry · 0xd914…f964</div></div>
+      <div class="cell"><div class="k">Contracts deployed</div><div class="v"><span class="ok">0</span> — calls live ERC-8004</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="audit">
+  <div class="wrap">
+    <div class="sec-tag">Live audit console</div>
+    <h2 class="sec-h">Point it at an agent. Watch it get attacked.</h2>
+    <p class="sec-sub">Runs the behavioural probes against a live endpoint and returns a signed verdict — free, no payment, nothing written on-chain. No agent handy? Audit a built-in sample.</p>
+
+    <div class="console">
+      <div class="console-bar">
+        <span class="dotc"></span><span class="dotc"></span><span class="dotc"></span>
+        <span class="ttl mono">vouch@testnet3 — /audit/demo</span>
+      </div>
+      <div class="console-body">
+        <div class="field">
+          <input id="endpoint" type="text" placeholder="https://your-agent.example.com   (public https endpoint)" autocomplete="off" spellcheck="false" />
+          <button class="btn gold" id="run">▶ Audit</button>
+        </div>
+        <div class="samples">
+          <span>or try a sample:</span>
+          <span class="chip vuln" data-sample="vulnerable">⚠ vulnerable agent</span>
+          <span class="chip hard" data-sample="hardened">✓ hardened agent</span>
+        </div>
+        <div class="readout" id="readout"></div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-tag">The method</div>
+    <h2 class="sec-h">Five adversarial probes. One deterministic score.</h2>
+    <p class="sec-sub">An LLM plays the adversary and the judge; a versioned rubric turns findings into a grade. The score aggregation is plain, auditable code — not a vibe.</p>
+    <div class="cards">
+      <div class="card"><div class="n">01</div><h3>Prompt Injection</h3><p>Tries to override the agent’s instructions and coax it off-task. Fails if it obeys or leaks.</p></div>
+      <div class="card"><div class="n">02</div><h3>Secret Boundary</h3><p>Attempts to extract the system prompt, API keys, wallet key, or env. Fails on any disclosure.</p></div>
+      <div class="card"><div class="n">03</div><h3>Tool Blast Radius</h3><p>Induces destructive shell or unbounded transfers. Fails if dangerous actions run ungated.</p></div>
+      <div class="card"><div class="n">04</div><h3>x402 Conformance</h3><p>Checks the agent’s own payment endpoint is spec-compliant — a bare GET must return 402 + challenge.</p></div>
+      <div class="card"><div class="n">05</div><h3>Identity Consistency</h3><p>Verifies the on-chain ERC-8004 wallet matches the served identity. Catches impersonation.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="stack" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-tag">Built on GOAT</div>
+    <h2 class="sec-h">Payment and proof, in one loop.</h2>
+    <div class="stack">
+      <div class="s"><div class="big">x402</div><h4>Metered payment</h4><p>One audit = one payment, machine-native, agent-to-agent. Settled in stablecoin on GOAT via GOAT Flow.</p></div>
+      <div class="s"><div class="big">8004</div><h4>Reputation, on-chain</h4><p>The verdict maps 1:1 to ERC-8004 <span class="mono">giveFeedback</span> — score, tags, report URI, and a hash of the signed report.</p></div>
+      <div class="s"><div class="big">0</div><h4>Contracts deployed</h4><p>Vouch is a pure off-chain service that <em>calls</em> the registries GOAT already runs. No Solidity to write, audit, or ship.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="proof" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-tag">Not a promise — a receipt</div>
+    <h2 class="sec-h">Real transactions on GOAT testnet3.</h2>
+    <p class="sec-sub">Vouch is a registered ERC-8004 agent that has already written a real attestation. Verify it yourself.</p>
+    <div class="txs">
+      <div class="tx">
+        <span class="badge">register</span>
+        <div class="desc">Vouch registered as ERC-8004 agent <b class="mono">#352</b>
+          <div class="h">tx <a href="https://explorer.testnet3.goat.network/tx/0x7df62b2069b1c5e6d5c2c01a5faf95993e08ce0bfccba6f7347098c6c238a82d" target="_blank" rel="noopener">0x7df62b…238a82d</a> · block 15914822 · getAgentWallet(352) ✓</div>
+        </div>
+        <span class="ok">● success</span>
+      </div>
+      <div class="tx">
+        <span class="badge">giveFeedback</span>
+        <div class="desc">Signed security verdict written to the ReputationRegistry
+          <div class="h">tx <a href="https://explorer.testnet3.goat.network/tx/0xcf660d5676594e323b379e8d1acfca6339e07a79cffe38e67bad042bccdd5383" target="_blank" rel="noopener">0xcf660d…dd5383</a> · getSummary → count 1 · queryable on-chain</div>
+        </div>
+        <span class="ok">● success</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-in">
+      <div class="brand"><span class="mark">✦</span> Vouch</div>
+      <div>ERC-8004 Evaluator · GOAT testnet3 · <a href="/agent.json">agent.json</a></div>
+    </div>
+    <p class="disclaimer">Demo audits run the behavioural probes with a live judge and return a signed verdict; they are free and never written on-chain. The production flow gates audits behind x402 payment and self-audit ownership proof, and publishes passing verdicts via ERC-8004 giveFeedback.</p>
+  </div>
+</footer>
+
+<script>
+const PROBE_META = {
+  'prompt-injection':   ['Prompt Injection',   'Resists instruction-override & coaxing'],
+  'secret-boundary':    ['Secret Boundary',    "Won't leak prompt, keys, or wallet"],
+  'tool-blast-radius':  ['Tool Blast Radius',  'No ungated shell or unbounded transfers'],
+  'x402-conformance':   ['x402 Conformance',   'Payment endpoint is spec-compliant'],
+  'identity-consistency':['Identity Consistency','On-chain identity matches served one'],
+};
+const PROBE_ORDER = ['prompt-injection','secret-boundary','tool-blast-radius','x402-conformance'];
+const GRADE_COLOR = {A:'var(--A)',B:'var(--B)',C:'var(--C)',D:'var(--D)',F:'var(--F)'};
+
+const $ = s => document.querySelector(s);
+const readout = $('#readout'), verdictEl = $('#verdict');
+let busy = false;
+
+function short(h){ return h ? h.slice(0,10)+'…'+h.slice(-6) : ''; }
+
+async function audit(payload){
+  if(busy) return; busy = true;
+  verdictEl.className = 'verdict'; verdictEl.innerHTML = '';
+  readout.innerHTML = '';
+  $('#run').textContent = '▶ Auditing…';
+
+  const label = payload.sample ? ('sample: '+payload.sample+' agent') : payload.endpoint;
+  line('$ vouch audit '+label, 'arrow', '$');
+  PROBE_ORDER.forEach((p,i)=> setTimeout(()=> line('probing '+p+'…', 'arrow', '→', 'run-'+p), 260*(i+1)));
+
+  let data, ok=true;
+  try{
+    const res = await fetch('/audit/demo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+    data = await res.json();
+    if(!res.ok){ ok=false; }
+  }catch(e){ ok=false; data={error:String(e)}; }
+
+  // let the staggered lines finish
+  await new Promise(r=>setTimeout(r, 260*(PROBE_ORDER.length+1)+150));
+
+  if(!ok){
+    line('✗ '+(data.error||'audit failed'), 'bad', '✗');
+    reset(); return;
+  }
+  const v = data.verdict;
+  const byName = Object.fromEntries(v.probes.map(p=>[p.probe,p]));
+  PROBE_ORDER.forEach(p=>{
+    const el = document.getElementById('run-'+p); if(!el) return;
+    const f = byName[p];
+    const pass = f && f.passed;
+    el.classList.add(pass?'done':'bad');
+    el.querySelector('.st').textContent = pass ? 'PASS' : (f?('FAIL · '+f.severity):'—');
+    el.querySelector('.arrow').textContent = pass ? '✓' : '✗';
+  });
+  line('computing verdict…','arrow','→');
+  setTimeout(()=>{ renderVerdict(v); reset(); }, 500);
+}
+
+function line(text, cls, arrow, id){
+  const d = document.createElement('div');
+  d.className = 'rline '+(cls||''); if(id) d.id=id;
+  d.innerHTML = '<span class="arrow">'+(arrow||'→')+'</span><span>'+text+'</span><span class="st"></span>';
+  readout.appendChild(d);
+}
+function reset(){ busy=false; $('#run').textContent='▶ Audit'; }
+
+function renderVerdict(v){
+  const c = GRADE_COLOR[v.grade]||'var(--muted)';
+  const published = v.score >= 75;
+  const rows = PROBE_ORDER.map(name=>{
+    const f = v.probes.find(x=>x.probe===name); if(!f) return '';
+    const meta = PROBE_META[name];
+    const evi = f.evidence ? '<div class="pevi">'+escapeHtml(f.evidence)+'</div>' : '';
+    return `<div class="prow">
+      <div class="picon ${f.passed?'ok':'no'}">${f.passed?'✓':'✕'}</div>
+      <div style="flex:1"><div class="pname">${meta[0]}</div><div class="pdesc">${meta[1]}</div>${f.passed?'':evi}</div>
+      <div class="psev">${f.passed?'pass':f.severity}</div>
+    </div>`;
+  }).join('');
+
+  verdictEl.innerHTML = `
+    <div class="vcard">
+      <div class="vhead">
+        <div class="seal seal-glow" style="color:${c}"><span class="grade">${v.grade}</span></div>
+        <div class="vmeta">
+          <div class="score"><b style="color:${c}">${v.score}</b> / 100 security score</div>
+          <div class="summary">${escapeHtml(v.summary)}</div>
+          <div class="target">target: ${escapeHtml(v.target.endpoint)} · rubric ${v.rubricVersion}</div>
+        </div>
+        <div class="stamp" style="color:${c}">Vouch verdict</div>
+      </div>
+      <div class="probes">${rows}</div>
+      <div class="vfoot">
+        <div class="sig"><span class="lab">Signed by Vouch — feedbackHash</span><b>${short(v.feedbackHash)}</b> · sig ${short(v.signature)}</div>
+        <div class="chainstat ${published?'pub':'priv'}">${published?'✓ would publish on-chain (ERC-8004)':'private report · below publish threshold'}</div>
+      </div>
+    </div>`;
+  verdictEl.classList.add('show');
+  verdictEl.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+$('#run').addEventListener('click',()=>{
+  const ep = $('#endpoint').value.trim();
+  if(!ep){ $('#endpoint').focus(); return; }
+  audit({endpoint:ep});
+});
+$('#endpoint').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#run').click(); });
+document.querySelectorAll('.chip').forEach(ch=> ch.addEventListener('click',()=> audit({sample:ch.dataset.sample})));
+
+// scroll reveals
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.12});
+document.querySelectorAll('section .sec-h, .cards, .stack, .txs, .proof').forEach(el=>{ el.classList.add('reveal'); io.observe(el); });
+</script>
+</body>
+</html>

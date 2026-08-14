@@ -72,6 +72,12 @@ npm run serve
 `GET /health` → `{ ok: true }`. `POST /audit` without an `orderId` returns a 402 +
 invoice; pay, then re-POST with the `orderId` to receive the verdict.
 
+**Frontend + live demo:** the gateway serves a web UI at `/` (dark, GOAT-aligned, with a
+live audit console). Enable the free try-it endpoint with `VOUCH_ENABLE_DEMO=1` — the UI's
+`POST /audit/demo` (accepts `{sample:"vulnerable"|"hardened"}` or a public `{endpoint}`)
+runs the behavioural probes and returns a signed verdict, free and never written on-chain.
+Point the judge at a real model with `LLM_API_KEY`.
+
 ## Going to production
 
 See **[DEPLOY.md](./DEPLOY.md)** — registration, GoatFlow merchant setup, hosting the
