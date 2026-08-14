@@ -5,3 +5,5 @@ node_modules/
 *.log
 dist/
 reports/
+.testnet-key
+*.key
