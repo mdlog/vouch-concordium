@@ -3,7 +3,7 @@ import express, { type Express, type Request, type Response } from 'express';
 import type { AuditService, AuditRequest } from '../service/audit-service.js';
 import { PaymentRequiredError, OwnershipError } from '../service/audit-service.js';
 import type { FileReportStore } from '../attestation/report-store.js';
-import { isAllowedTargetUrl, isPublicHttpsUrl } from '../util/url-guard.js';
+import { isAllowedTargetUrl } from '../util/url-guard.js';
 
 const REQUIRED_FIELDS: (keyof AuditRequest)[] = [
   'targetAgentId', 'endpoint', 'communicationAddress', 'nonce', 'signature',
@@ -32,7 +32,7 @@ export function createServer(deps: {
         res.status(400).json({ error: 'provide a public https endpoint or sample=vulnerable|hardened' });
         return;
       }
-      if (!sample && !isPublicHttpsUrl(body.endpoint!)) {
+      if (!sample && !isAllowedTargetUrl(body.endpoint!, { allowLocal: deps.allowLocalTargets })) {
         res.status(400).json({ error: 'endpoint must be a public https URL' });
         return;
       }
