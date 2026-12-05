@@ -15,9 +15,11 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY public ./public
+COPY data ./data
 RUN useradd -r -u 10001 vouch \
  && mkdir -p /app/reports \
  && chown -R vouch /app/reports
 USER vouch
+ENV PORT=8080
 EXPOSE 8080
-CMD ["node", "dist/bin/serve.js"]
+CMD ["node", "dist/bin/ccd-serve.js"]

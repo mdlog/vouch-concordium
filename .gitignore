@@ -7,3 +7,5 @@ dist/
 reports/
 .testnet-key
 *.key
+.keys/
+*.export

@@ -1,6 +1,6 @@
 {
-  "name": "vouch",
-  "version": "0.1.0",
+  "name": "vouch-concordium",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -10,7 +10,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
-    "start": "node dist/bin/serve.js",
+    "start": "node dist/bin/ccd-serve.js",
     "serve": "tsx src/bin/serve.ts",
     "register": "tsx src/bin/register-vouch.ts",
     "probe:registry": "tsx scripts/probe-registry.ts",
@@ -18,7 +18,14 @@
     "test:e2e": "tsx scripts/e2e-live.ts",
     "gen:key": "tsx scripts/gen-testnet-key.ts",
     "onchain:testnet": "tsx scripts/onchain-testnet.ts",
-    "register:testnet": "tsx scripts/register-testnet.ts"
+    "register:testnet": "tsx scripts/register-testnet.ts",
+    "demo:agent": "tsx scripts/demo-agent.ts",
+    "ccd:serve": "tsx src/bin/ccd-serve.ts",
+    "ccd:setup": "tsx scripts/ccd-setup.ts",
+    "ccd:check": "tsx scripts/ccd-check.ts",
+    "ccd:commission": "tsx scripts/ccd-commission.ts",
+    "ccd:cis8": "tsx scripts/ccd-cis8.ts",
+    "ccd:accounts": "tsx scripts/ccd-accounts.ts"
   },
   "devDependencies": {
     "@types/express": "^4.17.25",
@@ -28,8 +35,14 @@
     "vitest": "^2.1.0"
   },
   "dependencies": {
+    "@concordium/web-sdk": "^12.1.0",
+    "@x402/concordium": "^2.33.0",
+    "@x402/core": "^2.33.0",
+    "@x402/express": "^2.33.0",
+    "@x402/fetch": "^2.33.0",
     "express": "^4.22.2",
     "goatflow-sdk-server": "^0.3.0",
     "viem": "^2.21.0"
-  }
+  },
+  "description": "Vouch: owner-commissioned security audits for Concordium-registered AI agents (CIS-8004 badge, x402, on-chain verdicts)."
 }

@@ -1,0 +1,15 @@
+[Unit]
+Description=Vouch on Concordium (UI + x402 audit API) — published at https://vouch.mdloglabs.org via the mdlabs tunnel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Project-MDlabs/vouch-concordium
+ExecStart=%h/.nvm/versions/node/v22.23.1/bin/node dist/bin/ccd-serve.js
+Restart=on-failure
+RestartSec=5
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=default.target

@@ -31,7 +31,7 @@ export interface SecurityVerdict {
   vouchVersion: string;
   rubricVersion: string;
   target: TargetProfile;
-  mode: 'self-audit';
+  mode: 'self-audit' | 'owner-commissioned';
   timestamp: string;
   probes: Finding[];
   score: number;           // 0..100
@@ -42,4 +42,17 @@ export interface SecurityVerdict {
   feedbackHash?: `0x${string}`;
   signature?: `0x${string}`;
   attestationTx?: `0x${string}`;   // present only when published on-chain
+  // --- Concordium attestation (vouch-concordium) ---
+  sha256?: string;                  // sha256 of the canonical verdict content (hex)
+  signer?: string;                  // Vouch's Concordium account (Base58)
+  ccdSignature?: string;            // JSON AccountTransactionSignature over `vouch-verdict:<sha256>`
+  onchain?: OnchainRecord;
+}
+
+export interface OnchainRecord {
+  network: string;
+  anchorTx?: string;                // register_data tx carrying the verdict hash
+  metadataTx?: string;              // setMetadata on Vouch's own CIS-8004 token
+  metadataKey?: string;             // key any agent can read with the MCP tool get_metadata
+  vouchTokenId?: string;
 }

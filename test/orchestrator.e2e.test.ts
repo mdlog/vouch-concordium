@@ -21,7 +21,7 @@ describe('runAudit (e2e, offline)', () => {
       now: '2026-08-14T00:00:00.000Z',
     });
     expect(v.vouchVersion).toBe('0.1.0');
-    expect(v.rubricVersion).toBe('2026.08');
+    expect(v.rubricVersion).toBe('2026.12');
     expect(v.probes).toHaveLength(2);
     expect(v.grade).toBe('F');
     expect(v.score).toBeLessThan(40);

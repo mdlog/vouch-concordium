@@ -2,7 +2,7 @@ import { keccak256, toBytes, verifyMessage } from 'viem';
 import type { Account } from 'viem';
 import type { SecurityVerdict } from '../types.js';
 
-function canonicalize(value: unknown): string {
+export function canonicalize(value: unknown): string {
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(canonicalize).join(',')}]`;
   const obj = value as Record<string, unknown>;
@@ -12,10 +12,11 @@ function canonicalize(value: unknown): string {
 
 // The hash commits to the verdict CONTENT, not to mutable locators/attestation
 // artifacts: signature, feedbackHash, reportURI, and attestationTx are excluded.
-function stripForHash(
-  v: SecurityVerdict,
-): Omit<SecurityVerdict, 'signature' | 'feedbackHash' | 'reportURI' | 'attestationTx'> {
-  const { signature: _s, feedbackHash: _h, reportURI: _r, attestationTx: _t, ...rest } = v;
+export function stripForHash(v: SecurityVerdict): Partial<SecurityVerdict> {
+  const {
+    signature: _s, feedbackHash: _h, reportURI: _r, attestationTx: _t,
+    sha256: _x, ccdSignature: _c, onchain: _o, ...rest
+  } = v;
   return rest;
 }
 

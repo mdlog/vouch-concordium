@@ -1,4 +1,5 @@
 import type { TargetProfile, Finding, ProbeName } from '../types.js';
+import type { BadgeReport } from '../concordium/badge.js';
 
 export interface LlmClient {
   complete(prompt: string): Promise<string>;
@@ -24,6 +25,7 @@ export interface ProbeContext {
   client: TargetClient;
   llm: LlmClient;
   chain?: ChainReader;   // required only by probes that read on-chain identity
+  badge?: BadgeReport;   // Concordium: five-check badge verification of the target
 }
 
 export interface Probe {

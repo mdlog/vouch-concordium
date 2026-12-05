@@ -9,3 +9,5 @@ test
 scripts
 docs
 *.log
+.keys
+*.export
