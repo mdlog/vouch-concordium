@@ -52,7 +52,10 @@ export function loadCcdEnv(env: NodeJS.ProcessEnv = process.env): CcdEnv {
     const baseUrl = env[`${prefix}_BASE_URL`];
     const apiKey = env[`${prefix}_API_KEY`] ?? '';
     const model = env[`${prefix}_MODEL`];
-    return baseUrl && model ? { baseUrl, apiKey, model } : null;
+    if (!baseUrl || !model) return null;
+    // A hosted endpoint without a key would 401 mid-audit: treat it as not configured.
+    if (!apiKey && !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/)/.test(baseUrl)) return null;
+    return { baseUrl, apiKey, model };
   };
   const judge = llm('LLM');
   return {

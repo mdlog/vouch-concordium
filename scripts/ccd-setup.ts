@@ -23,6 +23,13 @@ const owner = loadAccountFromExport(env.ownerKeyFile);
 const net = env.net;
 const base = env.publicBaseUrl;
 if (!/^https:\/\//.test(base)) console.warn(`[setup] WARNING: ${base} is not public https — the hosted badge checker will not reach these cards.`);
+// The card URLs get pinned on chain: refuse to register against a host that isn't serving this app.
+if (!process.argv.includes('--skip-reachability')) {
+  const res = await fetch(`${base}/health`).catch((e: Error) => ({ ok: false, status: e.message }) as const);
+  const body = res.ok ? await (res as Response).json().catch(() => null) : null;
+  if (!body?.ok) throw new Error(`${base}/health is not reachable (${'status' in res ? res.status : '?'}). Start the server and route the public hostname to it first, or pass --skip-reachability.`);
+  console.log(`[setup] ${base} is serving Vouch (${body.network})`);
+}
 const registry = new RegistryClient(net);
 const chain = new GrpcChainWriter(makeGrpcClient(net));
 const state: DeployState = loadState() ?? { network: net.name, publicBaseUrl: base, agents: {} };
