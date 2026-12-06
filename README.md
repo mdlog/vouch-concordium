@@ -16,7 +16,7 @@ Any other agent can read the grade through the hosted **Agent Registry MCP** bef
 
 > Built for the Concordium Trusted Agents Hackathon (Encode Club, Nov–Dec 2026).
 > Vouch existed before the hackathon: it was a security-attestation agent registered as ERC-8004 agent **#352 on GOAT Network**
-> (commits up to `ee53508`, Aug 2026). The hackathon work makes it accountable on Concordium. Everything under `src/concordium/`,
+> (commits up to `9dcf96c`, 14 Aug 2026). The hackathon work makes it accountable on Concordium. Everything under `src/concordium/`,
 > `src/service/concordium-audit.ts`, `src/gateway/ccd-server.ts`, `src/demo/`, `src/target/a2a-target.ts`, the `ccd:*`
 > scripts and the new UI was built during the hackathon.
 
