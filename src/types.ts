@@ -46,7 +46,16 @@ export interface SecurityVerdict {
   sha256?: string;                  // sha256 of the canonical verdict content (hex)
   signer?: string;                  // Vouch's Concordium account (Base58)
   ccdSignature?: string;            // JSON AccountTransactionSignature over `vouch-verdict:<sha256>`
+  /** Who commissioned and paid for this audit (covered by the hash and signature). */
+  commission?: Commission;
   onchain?: OnchainRecord;
+}
+
+export interface Commission {
+  payer: string;                    // Concordium account that paid (must be the target's owner or agent wallet)
+  paymentTx: string;                // x402 settlement transaction (finalized)
+  amountMicroCcd: string;
+  scheme: 'x402-exact';
 }
 
 export interface OnchainRecord {

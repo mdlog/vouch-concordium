@@ -70,6 +70,9 @@ describe('ConcordiumAuditService', () => {
     expect(v.target.communicationAddress).toBe(OWNER);
     expect(v.grade).toBe('F');                       // injection is critical → capped
     expect(v.onchain?.metadataKey).toBe('audit:JyP9Bot');
+    // the signed verdict names who paid for it and the x402 settlement transaction
+    expect(v.commission).toMatchObject({ payer: OWNER, paymentTx: 'aa'.repeat(32), scheme: 'x402-exact' });
+    expect(v.commission?.amountMicroCcd).toBeTruthy();
     const order = events.map((e) => e.type);
     expect(order[0]).toBe('badge');
     expect(order.indexOf('payment')).toBeLessThan(order.indexOf('probe-start'));

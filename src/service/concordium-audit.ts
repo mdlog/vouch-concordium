@@ -73,6 +73,7 @@ export class ConcordiumAuditService {
       },
       client, llm: this.deps.llm, probes: this.deps.probes, badge: report,
       mode: 'owner-commissioned', now: this.deps.now(), sign: this.deps.sign,
+      commission: { payer: payment.sender, paymentTx: settled.txHash, amountMicroCcd: String(payment.requirement.amount), scheme: 'x402-exact' },
       onProbeStart: (p) => { current = p; emit({ type: 'probe-start', probe: p }); },
       onFinding: (f) => emit({ type: 'finding', finding: f }),
     });

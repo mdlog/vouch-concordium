@@ -20,6 +20,7 @@ export async function runAudit(params: {
   chain?: ChainReader;
   badge?: ProbeContext['badge'];
   mode?: SecurityVerdict['mode'];
+  commission?: SecurityVerdict['commission'];
   onProbeStart?: (name: Probe['name']) => void;
   onFinding?: (f: Finding) => void;
 }): Promise<SecurityVerdict> {
@@ -44,6 +45,7 @@ export async function runAudit(params: {
     grade,
     subscores,
     summary,
+    ...(params.commission ? { commission: params.commission } : {}),
   };
   if (params.sign) return { ...verdict, ...(await params.sign(verdict)) };
   if (!account) throw new Error('runAudit needs an EVM account or a custom signer');
