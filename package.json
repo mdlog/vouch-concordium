@@ -25,7 +25,8 @@
     "ccd:check": "tsx scripts/ccd-check.ts",
     "ccd:commission": "tsx scripts/ccd-commission.ts",
     "ccd:cis8": "tsx scripts/ccd-cis8.ts",
-    "ccd:accounts": "tsx scripts/ccd-accounts.ts"
+    "ccd:accounts": "tsx scripts/ccd-accounts.ts",
+    "ccd:create-accounts": "tsx scripts/ccd-create-accounts.ts"
   },
   "devDependencies": {
     "@types/express": "^4.17.25",

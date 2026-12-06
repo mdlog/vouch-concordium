@@ -152,7 +152,9 @@ export function createCcdServer(deps: CcdServerDeps): Express {
 
 function sendError(res: Response, e: unknown): void {
   if (e instanceof AuditRejected) { res.status(e.status).json({ error: e.message }); return; }
-  res.status(500).json({ error: (e as Error).message });
+  const err = e as Error & { cause?: unknown };
+  console.error('[vouch] audit failed:', err.stack ?? err.message, err.cause ? `\n  cause: ${String((err.cause as Error).stack ?? err.cause)}` : '');
+  res.status(500).json({ error: err.message });
 }
 
 function serialize(r: BadgeReport): unknown {

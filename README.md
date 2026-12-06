@@ -34,7 +34,7 @@ owner of agent X ──POST /audit/<badge>──▶ Vouch
                                           5. verdict → sha256 → signed with Vouch's Concordium account key
                                           6. register_data(anchor) + setMetadata(Vouch token, "audit:<badge>")
                  ◀──200 signed verdict────
-any agent ── MCP get_metadata(token_id=<Vouch>, key="audit:<badge>") ──▶ {"g":"F","s":39,"h":"…","a":"<anchor tx>"}
+any agent ── MCP get_metadata(token_id=<Vouch>, key="audit:<badge>") ──▶ "v=1;g=F;s=39;p=0;h=<sha256>;r=2026.12;t=…;a=<anchor tx>"
 ```
 
 ## Concordium components, and where each one runs

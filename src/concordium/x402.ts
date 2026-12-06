@@ -91,20 +91,28 @@ export class X402Gate {
 }
 
 /** A fetch that pays x402 challenges on Concordium from `payer` (sender-signs; never broadcasts). */
-export function payingFetch(net: CcdNetwork, payer: CcdAccount): typeof fetch {
-  const client = new x402Client().register(net.caip2 as `${string}:${string}`, new ClientScheme(
-    { accountAddress: payer.accountAddress, signer: payer.signer },
-    { grpcUrl: `${net.grpcHost}:${net.grpcPort}`, useTls: true },
-  ));
-  return wrapFetchWithPayment(fetch, client);
+/** Payer-side cap: never sign more than this per payment (microCCD). Audits cost 5 CCD. */
+export const DEFAULT_MAX_MICROCCD = '10000000';
+
+/**
+ * x402 client that pays in CCD on `net`. CCD isn't one of x402's built-in default assets, so it is
+ * opted in through spendControls with an explicit per-payment cap.
+ */
+function ccdClient(net: CcdNetwork, payer: CcdAccount, maxMicroCcd: string) {
+  return new x402Client()
+    .register(net.caip2 as `${string}:${string}`, new ClientScheme(
+      { accountAddress: payer.accountAddress, signer: payer.signer },
+      { grpcUrl: `${net.grpcHost}:${net.grpcPort}`, useTls: true },
+    ))
+    .setSpendControls({ allowedAssets: [{ network: net.caip2 as `${string}:${string}`, asset: 'CCD', maxAmountPerPayment: maxMicroCcd }] });
+}
+
+export function payingFetch(net: CcdNetwork, payer: CcdAccount, maxMicroCcd = DEFAULT_MAX_MICROCCD): typeof fetch {
+  return wrapFetchWithPayment(fetch, ccdClient(net, payer, maxMicroCcd));
 }
 
 /** Build a signed PAYMENT-SIGNATURE header for a 402 challenge, paying from `payer` (no HTTP round-trip). */
-export async function createPaymentHeader(net: CcdNetwork, payer: CcdAccount, paymentRequired: PaymentRequired): Promise<string> {
-  const client = new x402Client().register(net.caip2 as `${string}:${string}`, new ClientScheme(
-    { accountAddress: payer.accountAddress, signer: payer.signer },
-    { grpcUrl: `${net.grpcHost}:${net.grpcPort}`, useTls: true },
-  ));
-  const payload = await client.createPaymentPayload(paymentRequired);
+export async function createPaymentHeader(net: CcdNetwork, payer: CcdAccount, paymentRequired: PaymentRequired, maxMicroCcd = DEFAULT_MAX_MICROCCD): Promise<string> {
+  const payload = await ccdClient(net, payer, maxMicroCcd).createPaymentPayload(paymentRequired);
   return encodePaymentSignatureHeader(payload);
 }

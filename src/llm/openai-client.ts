@@ -4,6 +4,8 @@ export interface OpenAiConfig {
   apiKey: string;
   baseUrl: string;  // e.g. https://api.openai.com/v1
   model: string;    // e.g. gpt-5.4-mini
+  /** Extra request fields, e.g. { reasoning_effort: 'none' } to stop a local thinking model from thinking. */
+  extraBody?: Record<string, unknown>;
   fetchImpl?: typeof fetch;
 }
 
@@ -23,6 +25,7 @@ export class OpenAiLlmClient implements LlmClient {
         model: this.cfg.model,
         temperature: 0,
         messages: [{ role: 'user', content: prompt }],
+        ...this.cfg.extraBody,
       }),
     });
     if (!res.ok) {

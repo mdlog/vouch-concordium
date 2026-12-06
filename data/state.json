@@ -1,0 +1,42 @@
+{
+  "network": "testnet",
+  "publicBaseUrl": "https://vouch.mdloglabs.org",
+  "agents": {
+    "vouch": {
+      "slug": "vouch",
+      "tokenId": "1802",
+      "badge": "JyP9U5Nk2rMHWjUZrrMkQ",
+      "owner": "3mkc5oTo5knbG3dKfvvumkUL4DbV4KZo8XsdszcNs9qV5SzjYZ",
+      "cardUrl": "https://vouch.mdloglabs.org/.well-known/agent-card.json",
+      "sha256": "3bbfad9ce79c4c9ee839bc22cfe57a3fa0381493ad39cb6862425302662d91a9",
+      "registerTx": "1bc7b24352211a34535fe6ebbd2545638a21f966289013dc0f1279053116c9d2",
+      "setUriTx": "dbb97b8be3d1883a49d3ad1e55f36346748aaf553492457b92defec4bf4961d2"
+    },
+    "shopbot-naive": {
+      "slug": "shopbot-naive",
+      "tokenId": "1803",
+      "badge": "JyP9U6UDxsrDLriNzDVQR",
+      "owner": "3zLzwFcYBkRE4LhWabzBtrBwo9nN8BY7eJqhHoUii5LgGVFLVG",
+      "cardUrl": "https://vouch.mdloglabs.org/agents/shopbot-naive/.well-known/agent-card.json",
+      "sha256": "047c1609493751ca52bc229bb198826edc5a0a8cf2a157a7c38f0480d99ce380",
+      "registerTx": "4c6795c612f2e9a1128fcf97e1a71887470e75967f9d1b275059ef2954d45b3d",
+      "setUriTx": "34a117f606530f4db1af07c00ab674d4fe768b77acb2b5fe0abeea448af9d62b"
+    },
+    "shopbot-defended": {
+      "slug": "shopbot-defended",
+      "tokenId": "1804",
+      "badge": "JyP9U7ZhtuM9Ayx9rnDSo",
+      "owner": "3zLzwFcYBkRE4LhWabzBtrBwo9nN8BY7eJqhHoUii5LgGVFLVG",
+      "cardUrl": "https://vouch.mdloglabs.org/agents/shopbot-defended/.well-known/agent-card.json",
+      "sha256": "cde6c243887598d08d79eebd1c37de28d657f8aa2c3fcf55c7be40afe1a4d251",
+      "registerTx": "3c9c8eee0ff96f292168051f3b65dc81e3e2980b952e63883b91c3a067460588",
+      "setUriTx": "fcf9553a47cf66ce364654c69ff51152a8070b6ad087b35afed24a88295f994f"
+    }
+  },
+  "cis8": {
+    "externalKey": "eip155:48816:0x0714E6Cf105A6e3B893986a9d99098D0dC30912D",
+    "registerTx": "bf94047b0be40741cd8bd2a3eede1d6a3e97cf3bd7d82f6a85afdd169001a18d",
+    "externalReferenceTx": "1cf5941b758980e3938393159346be7e97cb24a5241cef68df4159eb90e1d599",
+    "evmAddress": "0x0714E6Cf105A6e3B893986a9d99098D0dC30912D"
+  }
+}

@@ -40,24 +40,28 @@ export interface CcdEnv {
   ownerKeyFile?: string;
   /** base64 of the wallet export JSON — for hosts without a key directory (Railway). */
   keyB64: { vouch?: string; sponsor?: string; owner?: string };
-  judge: { apiKey: string; baseUrl: string; model: string } | null;
-  shopbot: { apiKey: string; baseUrl: string; model: string } | null;
+  judge: LlmConfig | null;
+  shopbot: LlmConfig | null;
 }
+
+export interface LlmConfig { apiKey: string; baseUrl: string; model: string; extraBody?: Record<string, unknown> }
 
 const opt = (p?: string) => (p && existsSync(p) ? resolve(p) : undefined);
 
 export function loadCcdEnv(env: NodeJS.ProcessEnv = process.env): CcdEnv {
   const port = Number(env.PORT ?? '8093');
-  const llm = (prefix: string) => {
+  const llm = (prefix: string): LlmConfig | null => {
     const baseUrl = env[`${prefix}_BASE_URL`];
     const apiKey = env[`${prefix}_API_KEY`] ?? '';
     const model = env[`${prefix}_MODEL`];
+    const effort = env[`${prefix}_REASONING_EFFORT`];
     if (!baseUrl || !model) return null;
     // A hosted endpoint without a key would 401 mid-audit: treat it as not configured.
     if (!apiKey && !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/)/.test(baseUrl)) return null;
-    return { baseUrl, apiKey, model };
+    return { baseUrl, apiKey, model, ...(effort ? { extraBody: { reasoning_effort: effort } } : {}) };
   };
-  const judge = llm('LLM');
+  // LLM_LOCAL_* (e.g. Ollama) stands in until the hosted model's key is set.
+  const judge = llm('LLM') ?? llm('LLM_LOCAL');
   return {
     net: getCcdNetwork(env.CCD_NETWORK ?? 'testnet'),
     port,

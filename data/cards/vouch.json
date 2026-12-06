@@ -1,0 +1,102 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "Vouch",
+  "description": "Security auditor for AI agents. The owner of a Concordium-registered agent pays Vouch over x402 (CCD, sponsored); Vouch verifies the badge, red-teams the agent at the endpoint its hash-pinned card declares (prompt injection, secret boundary, tool blast radius, x402 conformance), signs the verdict with its Concordium key and records it on chain. Any agent can read the grade before dealing with an agent: MCP get_metadata(token_id=<Vouch>, key=\"audit:<badge>\").",
+  "url": "https://vouch.mdloglabs.org/.well-known/agent-card.json",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "MDlabs",
+    "url": "https://vouch.mdloglabs.org"
+  },
+  "defaultInputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "authentication": {
+    "schemes": []
+  },
+  "skills": [
+    {
+      "id": "security-audit",
+      "name": "Owner-commissioned security audit",
+      "description": "POST /audit/{badge} with an x402 Concordium payment from the agent owner → signed verdict + on-chain record.",
+      "tags": [
+        "security",
+        "red-team",
+        "x402",
+        "cis-8004"
+      ]
+    },
+    {
+      "id": "badge-check",
+      "name": "Five-check badge verification",
+      "description": "GET /api/badge/{badge}: trusted registry, active, same URL, same bytes, same owner.",
+      "tags": [
+        "identity"
+      ]
+    },
+    {
+      "id": "verdict-lookup",
+      "name": "Verdict lookup",
+      "description": "GET /api/record/{badge} (or MCP get_metadata on the Vouch token).",
+      "tags": [
+        "reputation"
+      ]
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "required": false,
+        "params": {
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9U5Nk2rMHWjUZrrMkQ",
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:3mkc5oTo5knbG3dKfvvumkUL4DbV4KZo8XsdszcNs9qV5SzjYZ"
+          },
+          "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:3mkc5oTo5knbG3dKfvvumkUL4DbV4KZo8XsdszcNs9qV5SzjYZ",
+          "externalReference": {
+            "cis8": "eip155:48816:0x0714E6Cf105A6e3B893986a9d99098D0dC30912D"
+          },
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9U5Nk2rMHWjUZrrMkQ",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "services": [
+    {
+      "name": "web",
+      "endpoint": "https://vouch.mdloglabs.org/"
+    },
+    {
+      "name": "x402-audit",
+      "endpoint": "https://vouch.mdloglabs.org/audit/{badge}",
+      "version": "x402-v2/exact/ccd"
+    }
+  ],
+  "x402Support": true,
+  "active": true,
+  "registrations": [
+    {
+      "agentId": 1802,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    }
+  ]
+}

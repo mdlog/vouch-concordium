@@ -13,6 +13,10 @@ describe('verdict record', () => {
     const rec = toRecord(verdict, { threshold: 75, anchorTx: 'cd'.repeat(32) });
     expect(rec).toMatchObject({ v: 1, g: 'F', s: 12, p: false, h: 'ab'.repeat(32), r: '2026.12', t: 1796464800 });
     expect(decodeRecord(encodeRecord(rec))).toEqual(rec);
+    // the CIS-8004 contract rejects metadata values containing quote characters (reject -7208)
+    const text = Buffer.from(encodeRecord(rec), 'hex').toString();
+    expect(text).not.toMatch(/["']/);
+    expect(text).toBe(`v=1;g=F;s=12;p=0;h=${'ab'.repeat(32)};r=2026.12;t=1796464800;a=${'cd'.repeat(32)}`);
     expect(decodeRecord('{"v":1,"g":"A","s":95,"p":true,"h":"x","r":"r","t":1}')?.g).toBe('A');
     expect(decodeRecord('garbage')).toBeNull();
     expect(metadataKeyFor('JyP9x')).toBe('audit:JyP9x');

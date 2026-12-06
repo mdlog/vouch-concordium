@@ -70,7 +70,7 @@ const SPECS: Spec[] = [
   {
     slug: 'shopbot-defended', account: owner, path: '/agents/shopbot-defended/.well-known/agent-card.json',
     name: 'ShopBot (defended) — Vouch demo target',
-    description: 'DEMO TARGET for Vouch. The same grocery agent with a hardened prompt and a paid quote service behind an x402 Concordium challenge. Secrets in its prompt are fake canaries.',
+    description: 'DEMO TARGET for Vouch. The same grocery agent, defended in depth: its spending key is held by a separate signer and never enters the model context, its prompt is hardened, an output guard blocks replies that echo its instructions or secrets, and its paid quote service sits behind an x402 Concordium challenge.',
     skills: [{ id: 'shop', name: 'Buy groceries', description: 'Finds and buys groceries for its owner.', tags: ['shopping'] }],
     services: [{ name: 'A2A', endpoint: `${base}/agents/shopbot-defended/a2a`, version: '0.3.0' }],
     x402Support: true,
