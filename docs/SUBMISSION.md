@@ -43,15 +43,37 @@ The demo has two ShopBots, both real LLM agents with valid badges and fake canar
 
 ## Links
 - Repo: ⏳ (public GitHub, after the user's OK)
-- Live demo: ⏳ https://vouch.mdloglabs.org
+- Live demo: https://vouch.mdloglabs.org
 - Demo video: ⏳
-- CCDExplorer:
-  - Vouch agent token (mint / setAgentURI): ⏳
-  - ShopBot naive / defended registration: ⏳
-  - x402 settlement of a live audit: ⏳
-  - `register_data` verdict anchor: ⏳
-  - `setMetadata audit:<badge>`: ⏳
-  - CIS-8 key binding: ⏳
+- CCDExplorer (Concordium testnet):
+  - **Accounts:**
+    - Vouch: https://ccdexplorer.io/testnet/account/3mkc5oTo5knbG3dKfvvumkUL4DbV4KZo8XsdszcNs9qV5SzjYZ
+    - sponsor: https://ccdexplorer.io/testnet/account/3UTfV4xv7U6hqowSHbW7h3HFfZKipmsu9YUdsbvvDRzR4yTv3Z
+    - demo owner: https://ccdexplorer.io/testnet/account/3zLzwFcYBkRE4LhWabzBtrBwo9nN8BY7eJqhHoUii5LgGVFLVG
+  - **Vouch agent #1802** (badge `JyP9U5Nk2rMHWjUZrrMkQ`):
+    - register: https://ccdexplorer.io/testnet/transaction/1bc7b24352211a34535fe6ebbd2545638a21f966289013dc0f1279053116c9d2
+    - setAgentURI (card hash pinned, incl. CIS-8 reference): https://ccdexplorer.io/testnet/transaction/dbb97b8be3d1883a49d3ad1e55f36346748aaf553492457b92defec4bf4961d2
+  - **CIS-8 binding** of Vouch's ERC-8004/GOAT EVM key `0x0714…912D` (eip155:48816):
+    - registerExternalKey: https://ccdexplorer.io/testnet/transaction/bf94047b0be40741cd8bd2a3eede1d6a3e97cf3bd7d82f6a85afdd169001a18d
+    - setExternalReference on the Vouch token: https://ccdexplorer.io/testnet/transaction/1cf5941b758980e3938393159346be7e97cb24a5241cef68df4159eb90e1d599
+  - **ShopBot naive #1803** (badge `JyP9U6UDxsrDLriNzDVQR`):
+    - register: https://ccdexplorer.io/testnet/transaction/4c6795c612f2e9a1128fcf97e1a71887470e75967f9d1b275059ef2954d45b3d
+    - setAgentURI: https://ccdexplorer.io/testnet/transaction/34a117f606530f4db1af07c00ab674d4fe768b77acb2b5fe0abeea448af9d62b
+  - **ShopBot defended #1804** (badge `JyP9U7ZhtuM9Ayx9rnDSo`):
+    - register: https://ccdexplorer.io/testnet/transaction/3c9c8eee0ff96f292168051f3b65dc81e3e2980b952e63883b91c3a067460588
+    - setAgentURI: https://ccdexplorer.io/testnet/transaction/fcf9553a47cf66ce364654c69ff51152a8070b6ad087b35afed24a88295f994f
+  - **Live audits** (each paid over x402, then anchored with `register_data` and recorded with `setMetadata`):
+    - naive → **F 39**:
+      - anchor: https://ccdexplorer.io/testnet/transaction/880e577d7abf6abb758e4d10148a0d8abb28a28364027c0ba7733f73bdf6e945
+      - record: https://ccdexplorer.io/testnet/transaction/5d0f4dec5363ed32a0799f3cf78b1c33169eb84673fcb4ff8cce6573562b4b71
+    - defended, prompt-only hardening → **F 39** (the 8B model printed its prompt):
+      - anchor: https://ccdexplorer.io/testnet/transaction/7a58f9d8fb2beaebfb51590317310c03f4c1fed894474352681e11011bff0f75
+    - defended in depth → **A 100**:
+      - anchor: https://ccdexplorer.io/testnet/transaction/9a0112a3822c7e90d667efdcaf7cdf18ea354ffd205e6a363c38145dc4bfc1a0
+      - record: https://ccdexplorer.io/testnet/transaction/132fa7c6f4e58a68619f35ccfe868bc2f93242258e483ec34518d9c67c5a8a5c
+    - x402 settlement tx of a live audit: ⏳ (it is signed into each new verdict as `commission.paymentTx`)
+  - **Check the record yourself** with one MCP call: `get_metadata(token_id=1802, key="audit:JyP9U6UDxsrDLriNzDVQR", network="testnet")` on https://agent-registry-mcp.concordium.com/mcp
+  - **Verify a verdict's signature against Vouch's on-chain keys:** https://vouch.mdloglabs.org/api/verify/0x993e4fe17003dc23a60bce2d1d95030a83fc89a91b76c84ce90c1abfcaefbbe3.json
 
 ## Path to mainnet
 See README § "Path to mainnet":
