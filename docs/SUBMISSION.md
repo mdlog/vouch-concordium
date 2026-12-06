@@ -42,7 +42,7 @@ The demo has two ShopBots, both real LLM agents with valid badges and fake canar
 - CIS-8 External Key Registry: binds Vouch's pre-existing ERC-8004/GOAT EVM key to its Concordium account.
 
 ## Links
-- Repo: ⏳ (public GitHub, after the user's OK)
+- Repo: https://github.com/mdlog/vouch-concordium
 - Live demo: https://vouch.mdloglabs.org
 - Demo video: ⏳ upload `video/out/vouch-demo.mp4` (2:26, 1080p30, captions in `vouch-demo.srt`; title/description/chapters in `video/youtube.md`) and paste the link here
 - CCDExplorer (Concordium testnet):
