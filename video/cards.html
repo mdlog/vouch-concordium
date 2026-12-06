@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cards</title>
+<!-- Title and end cards at 1920 × 1080, drawn over the app (outside its zoomed <body>) in the app's own
+     "case file" palette and type. The font URL is the app's, so it comes from the page's cache. -->
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Commissioner:wght@300;400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f3efe6; --card:#fbf9f4; --ink:#16140f; --ink-2:#4a463d; --ink-3:#8a8475; --rule:#d6cfbf; --fail:#c4291c; --pass:#1f6b45; --ccd:#0d3b66;
+    --display:'Gloock', 'Times New Roman', serif; --body:'Commissioner', system-ui, sans-serif; --mono:'Spline Sans Mono', 'DejaVu Sans Mono', monospace; }
+  html, body { margin:0; width:100vw; height:100vh; color:var(--ink); overflow:hidden; font-family:var(--body);
+    background: radial-gradient(1400px 700px at 85% -10%, #fffaf0 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent 0 39px, rgba(22,20,15,.035) 39px 40px), var(--paper); }
+  .card { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 200px 120px; box-sizing:border-box; opacity:0; transition:opacity .35s ease; }
+  .card.on { opacity:1; }
+  .eyebrow { font:500 22px/1.2 var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--ink-3); }
+  h1 { font:400 210px/.9 var(--display); letter-spacing:-.02em; margin:34px 0 30px; }
+  .sub { font:300 50px/1.25 var(--body); color:var(--ink-2); max-width:24ch; }
+  .sub em { font-style:normal; color:var(--fail); font-weight:500; }
+  .sub b { color:var(--pass); font-weight:500; }
+  .stamp { position:absolute; right:250px; top:290px; width:250px; height:250px; border-radius:50%; border:7px double var(--fail); color:var(--fail);
+    display:grid; place-items:center; text-align:center; transform:rotate(-11deg); }
+  .stamp .g { font:400 130px/.85 var(--display); display:block; }
+  .stamp .l { font:600 16px var(--mono); letter-spacing:.2em; text-transform:uppercase; }
+  .foot { position:absolute; left:200px; right:200px; bottom:130px; display:flex; justify-content:space-between; border-top:2px solid var(--ink); padding-top:24px;
+    font:500 22px/1.4 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ink-2); }
+  .links { display:grid; gap:20px; font:400 32px/1.25 var(--mono); margin-top:46px; }
+  .links span { display:inline-block; width:8.2em; color:var(--ink-3); }
+  .links b { font-weight:500; color:var(--ccd); }
+</style>
+<div class="card" id="title">
+  <div class="eyebrow">Concordium Trusted Agents Hackathon · Encode Club</div>
+  <h1>Vouch</h1>
+  <div class="sub">Security audits for AI agents: <b>paid over x402</b>, <em>recorded on Concordium</em>.</div>
+  <div class="stamp"><div><span class="g">?</span><span class="l">pending</span></div></div>
+  <div class="foot"><span>Live on Concordium testnet</span><span>CIS-8004 · x402 · Agent Registry MCP</span></div>
+</div>
+<div class="card" id="end">
+  <div class="eyebrow">Every transaction in this video is on Concordium testnet</div>
+  <h1>Vouch</h1>
+  <div class="links">
+    <div><span>live</span><b id="host"></b></div>
+    <div><span>Vouch agent</span><b id="vouch"></b></div>
+    <div><span>registry</span><b id="registry"></b></div>
+    <div><span>read a grade</span><b id="mcp"></b></div>
+  </div>
+  <div class="foot"><span>The badge proves who</span><span>Vouch proves whether it's safe</span></div>
+</div>
+<script>
+  window.render = async ({ card, take }) => {
+    if (take) {
+      document.getElementById("host").textContent = take.publicHost;
+      document.getElementById("vouch").textContent = `#${take.vouch.token} · ${take.vouch.badge}`;
+      document.getElementById("registry").textContent = `CIS-8004 <${take.registry}>`;
+      document.getElementById("mcp").textContent = `get_metadata(${take.vouch.token}, "audit:<badge>")`;
+    }
+    await document.fonts.ready;
+    document.querySelectorAll(".card").forEach((c) => c.classList.toggle("on", c.id === card));
+    await new Promise((r) => setTimeout(r, 400));
+  };
+</script>

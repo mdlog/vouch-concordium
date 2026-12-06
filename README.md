@@ -78,7 +78,7 @@ In the UI, the "Commission audit" button signs as that owner account. On a real 
 
 ```bash
 npm ci
-npm test                      # 99 offline tests
+npm test                      # 119 offline tests
 npm run typecheck
 
 # testnet accounts: Concordium Wallet for Web → testnet identity → 3 accounts → faucet → export keys to
@@ -106,6 +106,10 @@ Hosted deploys (Railway, Docker) can pass the keys as `VOUCH_KEY_B64`, `SPONSOR_
 | `GET /reports/:sha.json` | full signed report |
 | `GET /api/verify/:sha.json` | recomputes the verdict hash and checks Vouch's signature against its on-chain account keys (free) |
 | `GET /.well-known/agent-card.json` | Vouch's Agent Card (exact pinned bytes) |
+
+## Demo video
+
+`video/` re-shoots the 2:26 demo from the live app with one real testnet audit: see `video/README.md`.
 
 ## Path to mainnet
 

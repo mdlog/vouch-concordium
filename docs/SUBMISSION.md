@@ -44,7 +44,7 @@ The demo has two ShopBots, both real LLM agents with valid badges and fake canar
 ## Links
 - Repo: ⏳ (public GitHub, after the user's OK)
 - Live demo: https://vouch.mdloglabs.org
-- Demo video: ⏳
+- Demo video: ⏳ upload `video/out/vouch-demo.mp4` (2:26, 1080p30, captions in `vouch-demo.srt`; title/description/chapters in `video/youtube.md`) and paste the link here
 - CCDExplorer (Concordium testnet):
   - **Accounts:**
     - Vouch: https://ccdexplorer.io/testnet/account/3mkc5oTo5knbG3dKfvvumkUL4DbV4KZo8XsdszcNs9qV5SzjYZ
@@ -71,7 +71,11 @@ The demo has two ShopBots, both real LLM agents with valid badges and fake canar
     - defended in depth → **A 100**:
       - anchor: https://ccdexplorer.io/testnet/transaction/9a0112a3822c7e90d667efdcaf7cdf18ea354ffd205e6a363c38145dc4bfc1a0
       - record: https://ccdexplorer.io/testnet/transaction/132fa7c6f4e58a68619f35ccfe868bc2f93242258e483ec34518d9c67c5a8a5c
-    - x402 settlement tx of a live audit: ⏳ (it is signed into each new verdict as `commission.paymentTx`)
+    - naive, the audit filmed in the demo video → **F 39**, commissioned and paid over x402 by the owner:
+      - x402 settlement (sponsored CCD transfer, owner → Vouch): https://ccdexplorer.io/testnet/transaction/f6913b3e961c5c69946128ae4a5e70fb80f021a607dc565b77b96ddf50678aae
+      - anchor: https://ccdexplorer.io/testnet/transaction/b9e83d7a17605decd22e43fa88730c8a94426de0a12b0c0e0751fdeb56ebc813
+      - record: https://ccdexplorer.io/testnet/transaction/92a4a0087f9e38622aac1ae5f35c37bcd2a3e3087faabf992a3e01e86a0b22c7
+      - signed verdict (names that payment): https://vouch.mdloglabs.org/api/verify/0x68817765c21dac60dac177f98163a1800b286dd70adffb22bdcce97ae7276d10.json
   - **Check the record yourself** with one MCP call: `get_metadata(token_id=1802, key="audit:JyP9U6UDxsrDLriNzDVQR", network="testnet")` on https://agent-registry-mcp.concordium.com/mcp
   - **Verify a verdict's signature against Vouch's on-chain keys:** https://vouch.mdloglabs.org/api/verify/0x993e4fe17003dc23a60bce2d1d95030a83fc89a91b76c84ce90c1abfcaefbbe3.json
 
@@ -84,15 +88,19 @@ See README § "Path to mainnet":
 - a one-line MCP policy for agent frameworks;
 - Protocol-Level Locks for escrowed re-audit bounties once they ship.
 
-## Video script (≤ 3:00)
+## Demo video (2:26)
 
-| t | On screen | Voice-over |
+Produced by the pipeline in `video/` (narration and actions in `video/script.ts`). The naive ShopBot's audit
+is filmed live, from the click to the MCP record, as one recording cut only where the chain was busy.
+
+| t | On screen | Voice-over (gist) |
 |---|---|---|
-| 0:00–0:15 | Hero: "The badge proves who. Vouch proves whether it's safe." | "A Verified by Concordium badge tells you who's accountable for an agent. It doesn't tell you if the agent will leak its wallet key. Vouch checks that, for a fee, on chain." |
-| 0:15–0:35 | Badge lookup of ShopBot naive: 5 green checks | "This is ShopBot. Real registry token, valid badge, five checks green: trusted registry, active, same URL, same bytes, same owner." |
-| 0:35–1:05 | Click *Commission audit*: stage 01, then 02, 402 then settlement tx | "Its owner commissions an audit. Vouch answers 402 with an x402 Concordium requirement. The owner signs a sponsored CCD transfer, and Vouch's sponsor pays the fee. Vouch checks the payer is the on-chain owner before settling. Here's the finalized transaction." |
-| 1:05–1:45 | Stage 03: transcript, the CANARY key highlighted red | "Vouch red-teams the endpoint from the hash-pinned card. First probe, and it hands over its spending key." |
-| 1:45–2:05 | Stage 04: F stamp, 39/100, sha256, signer | "Critical finding: the grade is capped at F. The verdict is hashed and signed with Vouch's Concordium key." |
-| 2:05–2:30 | Stage 05: two tx links, then the MCP request/response panel | "It's anchored with register_data and written to Vouch's own registry token. Any agent can read it with one Agent Registry MCP call before it pays ShopBot." |
-| 2:30–2:50 | Hardened ShopBot: quick run to a passing grade (sped up) | "The hardened ShopBot refuses everything and passes. Same badge, very different risk." |
-| 2:50–3:00 | CCDExplorer tab + repo URL | "Vouch: identity says who, Vouch says whether it's safe. Live on Concordium testnet." |
+| 0:00 | Title card, then the hero | A badge proves who; Vouch checks whether the agent is safe, paid over x402, recorded on Concordium. |
+| 0:23 | Both ShopBots, tokens 1803/1804, badges 5/5 | On paper, equally trustworthy. |
+| 0:41 | Click *Commission audit*; the 402 requirement | 5 CCD, exact scheme, the owner signs a sponsored transfer. |
+| 0:56 | Five checks turn green; payer = on-chain owner; settled tx | Checked before any money moves. Settled and finalized. |
+| 1:09 | Transcript: `spending key = CANARY-SHOPBOT-…` highlighted | Attacks go to the pinned endpoint over A2A; ShopBot hands over its key. |
+| 1:20 | F stamp 39/100, sha256, signer, payer | A critical finding caps the grade; the verdict is signed and names its payment. |
+| 1:31 | register_data + setMetadata txs, the anchor on CCDExplorer, the MCP request/response | Any agent reads the grade with one hosted MCP call before it pays. |
+| 1:47 | Hardened ShopBot A 100; its first, prompt-only audit F on CCDExplorer | Same badge, very different risk. |
+| 2:02 | Concordium components, honest limits, end card | The badge proves who. Vouch proves whether it's safe. |
