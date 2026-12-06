@@ -444,7 +444,7 @@ function onEvent(e, slug) {
       $('#stamp').className = `stamp ${v.grade}`; requestAnimationFrame(() => $('#stamp').classList.add('show'));
       $('#vtitle').textContent = v.score >= 75 ? 'Safe to deal with — on this evidence.' : 'Do not deal with this agent.';
       $('#vtext').textContent = v.summary;
-      $('#vkv').innerHTML = `sha256 <b>${short(v.sha256, 16)}</b><br>signed by ${acct(v.signer)} (Concordium account signature)<br>report <a href="${esc(v.reportURI)}" target="_blank" rel="noopener">${esc(v.reportURI.split('/').pop().slice(0, 18))}…json</a>`;
+      $('#vkv').innerHTML = `sha256 <b>${short(v.sha256, 16)}</b><br>signed by ${acct(v.signer)} (Concordium account signature)<br>report <a href="${esc(v.reportURI)}" target="_blank" rel="noopener">${esc(v.reportURI.split('/').pop().slice(0, 18))}…json</a> · <a href="/api/verify/${esc(v.reportURI.split('/').pop())}" target="_blank" rel="noopener">verify signature on chain</a>${v.commission ? `<br>paid by ${acct(v.commission.payer)} in the x402 settlement above` : ''}`;
       $('#s5').classList.add('on');
       break;
     }

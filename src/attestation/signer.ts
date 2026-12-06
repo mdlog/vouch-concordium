@@ -15,7 +15,7 @@ export function canonicalize(value: unknown): string {
 export function stripForHash(v: SecurityVerdict): Partial<SecurityVerdict> {
   const {
     signature: _s, feedbackHash: _h, reportURI: _r, attestationTx: _t,
-    sha256: _x, ccdSignature: _c, onchain: _o, ...rest
+    sha256: _x, ccdSignature: _c, signer: _g, onchain: _o, ...rest
   } = v;
   return rest;
 }

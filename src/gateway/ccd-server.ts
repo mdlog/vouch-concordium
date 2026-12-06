@@ -10,9 +10,12 @@ import type { FileReportStore } from '../attestation/report-store.js';
 import { ConcordiumAuditService, AuditRejected, type AuditEvent } from '../service/concordium-audit.js';
 import { decodeRecord, metadataKeyFor } from '../concordium/record.js';
 import { TtlCache } from './ttl-cache.js';
+import type { SecurityVerdict } from '../types.js';
 import { shopbotRouter, type ShopbotDeps } from '../demo/shopbot.js';
 
 export interface CcdServerDeps {
+  /** Checks a stored verdict's hash and its Concordium account signature against the signer's on-chain keys. */
+  verifyVerdict?: (v: SecurityVerdict) => Promise<boolean>;
   /** Pre-load and periodically refresh the demo agents' badge/record lookups (default on; tests pass false). */
   warmCaches?: boolean;
   net: CcdNetwork;
@@ -166,6 +169,23 @@ export function createCcdServer(deps: CcdServerDeps): Express {
       running = false;
       res.end();
     }
+  });
+
+  // ---- free: check a report's hash + Concordium signature against the signer's on-chain credentials ----
+  app.get('/api/verify/:file', async (req, res) => {
+    const m = /^(0x[0-9a-f]{64})(\.json)?$/.exec(req.params.file);
+    if (!m) { res.status(400).json({ error: 'bad report id' }); return; }
+    let v: SecurityVerdict;
+    try { v = await deps.store.read(m[1]) as SecurityVerdict; } catch { res.status(404).json({ error: 'not found' }); return; }
+    if (!deps.verifyVerdict) { res.status(503).json({ error: 'verification unavailable' }); return; }
+    try {
+      const valid = await deps.verifyVerdict(v);
+      res.json({
+        valid, sha256: v.sha256, signer: v.signer, grade: v.grade, score: v.score, commission: v.commission ?? null,
+        onchain: v.onchain ?? null,
+        method: 'sha256(canonical verdict) recomputed; signature over "vouch-verdict:<sha256>" checked against the signer account\'s on-chain credential keys',
+      });
+    } catch (e) { res.status(502).json({ error: (e as Error).message }); }
   });
 
   app.get('/reports/:file', async (req, res) => {

@@ -6,7 +6,7 @@ import { RegistryClient } from './concordium/registry.js';
 import { verifyBadge } from './concordium/badge.js';
 import { GrpcChainWriter, makeGrpcClient } from './concordium/chain.js';
 import { X402Gate, createPaymentHeader } from './concordium/x402.js';
-import { signVerdictCcd } from './concordium/verdict.js';
+import { signVerdictCcd, verifyVerdictCcd } from './concordium/verdict.js';
 import { recordVerdict } from './concordium/attestor.js';
 import { loadState, readCard } from './concordium/state.js';
 import { FileReportStore } from './attestation/report-store.js';
@@ -125,11 +125,13 @@ export function buildCcdApp(e: CcdEnv) {
     });
   }
 
+  const grpc = makeGrpcClient(e.net);
   const app = createCcdServer({
     net: e.net, state, cardBytes: readCard, registry, verifyBadge: verify, gate, service,
     demoOwner: owner, createPaymentHeader: (payer, pr) => createPaymentHeader(e.net, payer, pr as never),
     store, shopbotLlm: e.shopbot ? chatWithSystem(e.shopbot) : offlineShopbot(),
     priceMicroCcd: e.priceMicroCcd, publicDir: resolve('public'),
+    verifyVerdict: (v) => verifyVerdictCcd(grpc, v),
   });
   return { app, status: { vouch: vouch?.address, sponsor: sponsor?.address, owner: owner?.address, registered: !!vouchState, paid: !!gate } };
 }
