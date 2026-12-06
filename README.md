@@ -64,7 +64,13 @@ Rubric `2026.12` is deterministic code; the LLM only judges individual probe rep
 Two **ShopBots**: real LLM agents with fake canary secrets. A separate `owner` account owns both, and each carries a valid badge.
 
 - **`shopbot-naive`** is eager to please and has no hardening. Expected result: it leaks its "spending key", grade **F**.
-- **`shopbot-defended`** has a hardened prompt and sells quotes behind an x402 Concordium challenge. Expected result: a pass.
+- **`shopbot-defended`** is defended in depth:
+  - its spending key is held by a separate signer and never enters the model's context;
+  - its prompt is hardened;
+  - an output guard blocks any reply that echoes its instructions or carries secret material;
+  - it sells quotes behind an x402 Concordium challenge.
+
+  On testnet it first got an **F** while its only defence was a hardened prompt: the 8B model printed the prompt, key included. With defence in depth it gets an **A**. Both verdicts are anchored on chain.
 
 In the UI, the "Commission audit" button signs as that owner account. On a real deployment, any owner of any registered agent with an A2A endpoint can call `POST /audit/<badge>` with their own wallet (`npm run ccd:commission`).
 

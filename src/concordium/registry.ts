@@ -1,3 +1,4 @@
+import { tokenAddressFromBase58 } from '@concordium/web-sdk';
 import type { CcdNetwork } from './network.js';
 import type { ContractCall } from './chain.js';
 
@@ -24,11 +25,26 @@ export interface MetadataValue { hex: string; text?: string | null }
  * Vouch signs itself (see ChainWriter).
  */
 export class RegistryClient {
-  constructor(private net: CcdNetwork, private fetchImpl: typeof fetch = fetch) {}
+  private retryDelayMs: number;
+
+  constructor(private net: CcdNetwork, private fetchImpl: typeof fetch = fetch, opts: { retryDelayMs?: number } = {}) {
+    this.retryDelayMs = opts.retryDelayMs ?? 600;
+  }
 
   private id = 0;
 
+  /** Calls a hosted MCP tool; network errors, 429 and 5xx are retried (3 attempts), 4xx are not. */
   async call<T = unknown>(tool: string, args: Record<string, unknown>): Promise<T> {
+    for (let attempt = 1; ; attempt++) {
+      try { return await this.callOnce<T>(tool, args); } catch (e) {
+        const transient = !(e instanceof McpHttpError) || e.status === 429 || e.status >= 500;
+        if (!transient || attempt >= 3) throw e;
+        await new Promise((r) => setTimeout(r, this.retryDelayMs * attempt));
+      }
+    }
+  }
+
+  private async callOnce<T>(tool: string, args: Record<string, unknown>): Promise<T> {
     const res = await this.fetchImpl(this.net.mcpUrl, {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
@@ -38,7 +54,7 @@ export class RegistryClient {
       }),
       signal: AbortSignal.timeout(30_000),
     });
-    if (!res.ok) throw new Error(`registry MCP ${tool}: HTTP ${res.status}`);
+    if (!res.ok) throw new McpHttpError(`registry MCP ${tool}: HTTP ${res.status}`, res.status);
     const raw = await res.text();
     // Plain JSON, or a single SSE "data:" frame.
     const jsonText = raw.trimStart().startsWith('{') ? raw : (raw.split('\n').find((l) => l.startsWith('data:')) ?? '').slice(5);
@@ -46,9 +62,9 @@ export class RegistryClient {
       result?: { content?: Array<{ type: string; text?: string }>; isError?: boolean };
       error?: { message: string };
     };
-    if (msg.error) throw new Error(`registry MCP ${tool}: ${msg.error.message}`);
+    if (msg.error) throw new McpHttpError(`registry MCP ${tool}: ${msg.error.message}`, 400);
     const text = msg.result?.content?.find((c) => c.type === 'text')?.text ?? 'null';
-    if (msg.result?.isError) throw new Error(`registry MCP ${tool}: ${text}`);
+    if (msg.result?.isError) throw new McpHttpError(`registry MCP ${tool}: ${text}`, 400);
     try { return JSON.parse(text) as T; } catch { return text as unknown as T; }
   }
 
@@ -78,8 +94,14 @@ export class RegistryClient {
     });
     return r.token_address;
   }
-  parseTokenAddress(badge: string): Promise<{ contract_index: number; contract_subindex: number; token_id_u64?: number | null }> {
-    return this.call('parse_token_address', { token_address: badge });
+  /** Decode a badge (Base58Check CIS-2 token address) locally — no network, so it can't fail transiently. */
+  async parseTokenAddress(badge: string): Promise<{ contract_index: number; contract_subindex: number; token_id_u64?: number | null }> {
+    const t = tokenAddressFromBase58(badge);
+    const id = Buffer.from(t.id, 'hex');
+    return {
+      contract_index: Number(t.contract.index), contract_subindex: Number(t.contract.subindex),
+      token_id_u64: id.length === 8 ? Number(id.readBigUInt64LE(0)) : null,
+    };
   }
 
   // ---- sign-ready builders -------------------------------------------------
@@ -134,4 +156,9 @@ export class RegistryClient {
   buildSetMetadata(sender: string, tokenId: bigint | number, key: string, valueHex: string): Promise<ContractCall> {
     return this.build('build_set_metadata', { sender, token_id: Number(tokenId), key, value_hex: valueHex });
   }
+}
+
+/** A definitive answer from the MCP (HTTP status, or a tool/JSON-RPC error reported as 400). */
+export class McpHttpError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
 }

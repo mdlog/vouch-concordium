@@ -9,9 +9,12 @@ import type { DeployState } from '../concordium/state.js';
 import type { FileReportStore } from '../attestation/report-store.js';
 import { ConcordiumAuditService, AuditRejected, type AuditEvent } from '../service/concordium-audit.js';
 import { decodeRecord, metadataKeyFor } from '../concordium/record.js';
+import { TtlCache } from './ttl-cache.js';
 import { shopbotRouter, type ShopbotDeps } from '../demo/shopbot.js';
 
 export interface CcdServerDeps {
+  /** Pre-load and periodically refresh the demo agents' badge/record lookups (default on; tests pass false). */
+  warmCaches?: boolean;
   net: CcdNetwork;
   state: () => DeployState | undefined;
   cardBytes: (slug: string) => Buffer | undefined;
@@ -61,11 +64,34 @@ export function createCcdServer(deps: CcdServerDeps): Express {
     });
   });
 
+  // Outbound calls from this host are slow (each new connection ~3 s), so the free read-only
+  // lookups are cached briefly. Paid audits always verify the badge fresh.
+  const badgeCache = new TtlCache<unknown>(10 * 60_000);
+  const recordCache = new TtlCache<Awaited<ReturnType<CcdServerDeps["registry"]["getMetadata"]>>>(10 * 60_000);
+  const loadBadge = (badge: string) => async () => serialize(await deps.verifyBadge(badge));
+  const loadRecord = (badge: string) => () => {
+    const vouch = deps.state()?.agents.vouch;
+    if (!vouch) return Promise.resolve(null);
+    return deps.registry.getMetadata(BigInt(vouch.tokenId), metadataKeyFor(badge));
+  };
+  // Keep the demo agents' lookups warm so the landing page never waits on slow outbound calls.
+  if (deps.warmCaches !== false) {
+    const warm = async () => {
+      for (const a of Object.values(deps.state()?.agents ?? {})) {
+        if (a.slug === 'vouch') continue;
+        await badgeCache.refresh(a.badge, loadBadge(a.badge));
+        await recordCache.refresh(a.badge, loadRecord(a.badge));
+      }
+    };
+    void warm();
+    setInterval(() => void warm(), 4 * 60_000).unref();
+  }
+
   // ---- free: the five badge checks for any badge ---------------------------
   app.get('/api/badge/:badge', async (req, res) => {
     const { badge } = req.params;
     if (!BADGE_RE.test(badge)) { res.status(400).json({ error: 'not a CIS-2 token address' }); return; }
-    try { res.json(serialize(await deps.verifyBadge(badge))); } catch (e) { res.status(502).json({ error: (e as Error).message }); }
+    try { res.json(await badgeCache.get(badge, loadBadge(badge))); } catch (e) { res.status(502).json({ error: (e as Error).message }); }
   });
 
   // ---- free: what Vouch recorded on chain for a badge (via the hosted registry MCP) ----
@@ -76,7 +102,7 @@ export function createCcdServer(deps: CcdServerDeps): Express {
     const key = metadataKeyFor(badge);
     const mcpCall = { tool: 'get_metadata', arguments: { token_id: Number(vouch.tokenId), key, network: deps.net.name }, server: deps.net.mcpUrl };
     try {
-      const v = await deps.registry.getMetadata(BigInt(vouch.tokenId), key);
+      const v = await recordCache.get(badge, loadRecord(badge));
       res.json({ mcpCall, raw: v, record: v ? decodeRecord(v.hex) : null });
     } catch (e) { res.status(502).json({ mcpCall, error: (e as Error).message }); }
   });
@@ -101,6 +127,7 @@ export function createCcdServer(deps: CcdServerDeps): Express {
     }
     try {
       const verdict = await deps.service.audit(badge, v.payment);
+      recordCache.delete(badge);   // the UI reads the new record right after "done"
       res.json(verdict);
     } catch (e) { sendError(res, e); }
   });
@@ -132,6 +159,7 @@ export function createCcdServer(deps: CcdServerDeps): Express {
       const v = await deps.gate.verify(header);
       if (!v.ok) throw new AuditRejected(402, v.reason);
       await deps.service.audit(agent.badge, v.payment, send);
+      recordCache.delete(agent.badge);
     } catch (e) {
       send({ type: 'error', message: (e as Error).message });
     } finally {

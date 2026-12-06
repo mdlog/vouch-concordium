@@ -73,6 +73,11 @@ export async function verifyBadge(
   });
   if (!trusted || parsed?.token_id_u64 == null) return finish(report);
   report.tokenId = BigInt(parsed.token_id_u64);
+  // The hosted verifier is independent of our own checks: start it now, collect it at the end.
+  const hostedP = registry.checkBadge(badge).then(
+    (h) => ({ badge_valid: h.badge_valid === true, issues: (h.issues as unknown[]) ?? [] }),
+    () => null,
+  );
 
   // 2. Active status — resolve on chain with agent_of.
   const record = await registry.agentOf(report.tokenId);
@@ -82,7 +87,7 @@ export async function verifyBadge(
     id: 'active', label: 'Active status', passed: active,
     detail: record ? `agent #${record.token_id} status=${record.status}, owner ${record.owner_account}` : 'no agent at this token id',
   });
-  if (!record) return finish(report);
+  if (!record) { report.hostedVerdict = await hostedP; return finish(report); }
 
   // Fetch the card at the on-chain agent_uri (SSRF-guarded).
   const uri = record.agent_uri ?? '';
@@ -130,10 +135,7 @@ export async function verifyBadge(
     Object.assign(report, endpointFromCard(report.card));
     report.x402Support = report.card.x402Support === true;
   }
-  try {
-    const hosted = await registry.checkBadge(badge);
-    report.hostedVerdict = { badge_valid: hosted.badge_valid === true, issues: (hosted.issues as unknown[]) ?? [] };
-  } catch { report.hostedVerdict = null; }
+  report.hostedVerdict = await hostedP;
   return finish(report);
 }
 

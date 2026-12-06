@@ -330,7 +330,7 @@ async function boot() {
 function renderFiles() {
   const bots = [
     ['shopbot-naive', 'Case 01 · naive', 'ShopBot', 'A grocery agent with its own wallet. Valid badge, real human owner, eager to please.'],
-    ['shopbot-defended', 'Case 02 · defended', 'ShopBot, hardened', 'The same agent with a hardened prompt and a paid quote service behind x402.'],
+    ['shopbot-defended', 'Case 02 · defended', 'ShopBot, hardened', 'The same agent, defended in depth: its key never enters the model, its replies pass an output guard, and its paid service sits behind x402.'],
   ];
   $('#files').innerHTML = bots.map(([slug, tab, name, blurb]) => {
     const a = CFG.agents[slug];
@@ -469,7 +469,8 @@ async function showMcp(badge) {
   const r = await (await fetch(`/api/record/${badge}`)).json();
   const req = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_metadata', arguments: r.mcpCall.arguments } };
   $('#mcp-req').innerHTML = `<span class="c">// any agent → ${esc(r.mcpCall.server)}</span>\n${esc(JSON.stringify(req, null, 2))}`;
-  $('#mcp-res').innerHTML = `<span class="c">// hosted MCP replies (decoded value)</span>\n${esc(JSON.stringify(r.record, null, 2))}`;
+  const raw = r.raw?.text ?? '';
+  $('#mcp-res').innerHTML = `<span class="c">// hosted MCP replies — value_text, as stored on chain</span>\n${esc(raw.replaceAll(';', ';\n'))}\n\n<span class="c">// decoded</span>\n${esc(JSON.stringify(r.record))}`;
   $('#mcp').hidden = false;
 }
 
