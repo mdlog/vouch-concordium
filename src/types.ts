@@ -53,9 +53,10 @@ export interface SecurityVerdict {
 
 export interface Commission {
   payer: string;                    // Concordium account that paid (must be the target's owner or agent wallet)
-  paymentTx: string;                // x402 settlement transaction (finalized)
+  paymentTx: string;                // the finalized CCD transfer that paid for the audit
   amountMicroCcd: string;
-  scheme: 'x402-exact';
+  /** x402-exact: signed by the payer, settled by Vouch's facilitator. sponsored-transfer: sponsored by Vouch, signed and submitted by the owner's wallet. */
+  scheme: 'x402-exact' | 'sponsored-transfer';
 }
 
 export interface OnchainRecord {

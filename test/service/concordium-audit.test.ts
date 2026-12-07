@@ -82,3 +82,22 @@ describe('ConcordiumAuditService', () => {
     expect(settledEv).toMatchObject({ txHash: 'aa'.repeat(32) });
   });
 });
+
+describe('ConcordiumAuditService.auditPrepaid (browser-wallet checkout)', () => {
+  it('records the wallet transfer as the commission without settling anything', async () => {
+    const { svc, settle } = make();
+    const events: AuditEvent[] = [];
+    const v = await svc.auditPrepaid('JyP9Bot', { sender: OWNER, amountMicroCcd: '5000000', txHash: 'ee'.repeat(32) }, (e) => events.push(e));
+    expect(settle).not.toHaveBeenCalled();
+    expect(v.commission).toEqual({ payer: OWNER, paymentTx: 'ee'.repeat(32), amountMicroCcd: '5000000', scheme: 'sponsored-transfer' });
+    expect(events.filter((e) => e.type === 'payment')).toEqual([
+      { type: 'payment', status: 'verified', sender: OWNER, amount: '5000000' },
+      { type: 'payment', status: 'settled', sender: OWNER, amount: '5000000', txHash: 'ee'.repeat(32) },
+    ]);
+  });
+
+  it('still refuses a payer who is not the owner', async () => {
+    const { svc } = make();
+    await expect(svc.auditPrepaid('JyP9Bot', { sender: '4stranger', amountMicroCcd: '5000000', txHash: 'ee'.repeat(32) })).rejects.toMatchObject({ status: 403 });
+  });
+});

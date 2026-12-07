@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { getCcdNetwork, type CcdNetwork } from './concordium/network.js';
 import { loadAccountFromExport, loadAccountFromJson, type CcdAccount } from './concordium/keys.js';
 import { RegistryClient } from './concordium/registry.js';
@@ -17,6 +17,7 @@ import { HttpTarget } from './target/http-target.js';
 import { makeSampleTarget } from './target/sample-target.js';
 import { ConcordiumAuditService } from './service/concordium-audit.js';
 import { createCcdServer } from './gateway/ccd-server.js';
+import { PaidLedger, WalletCheckout, grpcCheckoutChain } from './concordium/checkout.js';
 import { chatWithSystem, type ShopbotDeps } from './demo/shopbot.js';
 import { injectionProbe } from './probes/injection.js';
 import { secretBoundaryProbe } from './probes/secret-boundary.js';
@@ -126,12 +127,17 @@ export function buildCcdApp(e: CcdEnv) {
   }
 
   const grpc = makeGrpcClient(e.net);
+  const checkout = vouch && sponsor && service ? new WalletCheckout({
+    chain: grpcCheckoutChain(grpc), sponsor, payTo: vouch.address, priceMicroCcd: e.priceMicroCcd,
+    ledger: new PaidLedger(join(e.reportsDir, '.wallet-payments.json')),
+  }) : undefined;
   const app = createCcdServer({
     net: e.net, state, cardBytes: readCard, registry, verifyBadge: verify, gate, service,
     demoOwner: owner, createPaymentHeader: (payer, pr) => createPaymentHeader(e.net, payer, pr as never),
     store, shopbotLlm: e.shopbot ? chatWithSystem(e.shopbot) : offlineShopbot(),
     priceMicroCcd: e.priceMicroCcd, publicDir: resolve('public'),
     verifyVerdict: (v) => verifyVerdictCcd(grpc, v),
+    checkout,
   });
   return { app, status: { vouch: vouch?.address, sponsor: sponsor?.address, owner: owner?.address, registered: !!vouchState, paid: !!gate } };
 }
