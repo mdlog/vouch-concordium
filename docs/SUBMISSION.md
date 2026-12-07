@@ -15,7 +15,9 @@ A *Verified by Concordium* badge answers **who** stands behind an agent. It does
 
 Vouch is an existing agent that we made accountable on Concordium. Before the hackathon it was ERC-8004 agent #352 on GOAT Network. An audit runs like this:
 
-1. **The owner pays.** The owner of a Concordium-registered agent calls `POST /audit/<badge>`. Vouch answers with an x402 `PAYMENT-REQUIRED` (exact scheme, 5 CCD). The owner signs a V1 sponsored CCD transfer, and Vouch's sponsor account co-signs and pays the fee. Vouch runs its **own in-process facilitator**.
+1. **The owner pays**, in one of two ways. Either way the owner pays 5 CCD and no fee, because Vouch's sponsor account pays it (V1 sponsored transactions).
+   - **Agents and scripts use x402.** The owner calls `POST /audit/<badge>`. Vouch answers with an x402 `PAYMENT-REQUIRED` (exact scheme). The owner signs a V1 sponsored CCD transfer, and Vouch's **own in-process facilitator** co-signs as sponsor and settles it.
+   - **People use the browser and Concordium Wallet for Web.** On the live site, the owner pastes the badge and connects the wallet. Vouch sponsor-signs a CCD transfer whose memo names the badge, and it does this only for the agent's on-chain owner. The wallet's `sendSponsoredTransaction` shows it to the owner, who signs and submits it. Before auditing, Vouch checks the finalized transfer: its sponsor, recipient, amount and memo, and that it hasn't paid for an audit before.
 2. **Identity is the authorisation.** Before anything settles, Vouch:
    - runs the **five badge checks** itself (trusted registry, active, same URL, same bytes, same owner), cross-checked against the hosted verifier;
    - requires the payer to be the agent's **on-chain owner or its agent wallet**.
@@ -35,7 +37,7 @@ The demo has two ShopBots, both real LLM agents with valid badges and fake canar
 - Agent Registry (CIS-8004): register, `setAgentURI` with card hash, and `setAgentWallet` with signed proof.
 - The Verified by Concordium badge: five checks plus the hosted verifier.
 - x402 on Concordium: `@x402/concordium` exact scheme with our own facilitator.
-- Sponsored transactions (V1).
+- Sponsored transactions (V1), both ways round: x402, where the sender signs first and Vouch co-signs; and the Concordium Wallet for Web sponsor-first checkout, where Vouch signs first and the wallet signs and submits.
 - The Agent Registry MCP: every read and every sign-ready write payload.
 - Identity-based authorisation: owner-only commissioning.
 - `register_data` and on-chain metadata as the record.
@@ -72,10 +74,15 @@ The demo has two ShopBots, both real LLM agents with valid badges and fake canar
       - anchor: https://ccdexplorer.io/testnet/transaction/9a0112a3822c7e90d667efdcaf7cdf18ea354ffd205e6a363c38145dc4bfc1a0
       - record: https://ccdexplorer.io/testnet/transaction/132fa7c6f4e58a68619f35ccfe868bc2f93242258e483ec34518d9c67c5a8a5c
     - naive, the audit filmed in the demo video → **F 39**, commissioned and paid over x402 by the owner:
-      - x402 settlement (sponsored CCD transfer, owner → Vouch): https://ccdexplorer.io/testnet/transaction/f6913b3e961c5c69946128ae4a5e70fb80f021a607dc565b77b96ddf50678aae
-      - anchor: https://ccdexplorer.io/testnet/transaction/b9e83d7a17605decd22e43fa88730c8a94426de0a12b0c0e0751fdeb56ebc813
-      - record: https://ccdexplorer.io/testnet/transaction/92a4a0087f9e38622aac1ae5f35c37bcd2a3e3087faabf992a3e01e86a0b22c7
-      - signed verdict (names that payment): https://vouch.mdloglabs.org/api/verify/0x68817765c21dac60dac177f98163a1800b286dd70adffb22bdcce97ae7276d10.json
+      - x402 settlement (sponsored CCD transfer, owner → Vouch): https://ccdexplorer.io/testnet/transaction/f3e4ba4600df48a6cb5be65b86266d43a150b3f32bc15e60c3358181f2699e36
+      - anchor: https://ccdexplorer.io/testnet/transaction/337312ca8a95fc04fe97423372e08b8cc09a921c9888e0e9881911a5081186c8
+      - record: https://ccdexplorer.io/testnet/transaction/d373efc51489450bf5ce43f5b5f25f9646a5b8d149c3958024393ab4924318a7
+      - signed verdict (names that payment): https://vouch.mdloglabs.org/api/verify/0x6c3c4fec6e13514e062fb98df68cc340693289642ec0019984237287c75a99ac.json
+    - naive, paid through the **browser-wallet checkout** (sponsor-first transfer; `npm run ccd:wallet-e2e` plays the wallet's part) → **F 39**:
+      - sponsored transfer with memo, owner → Vouch: https://ccdexplorer.io/testnet/transaction/44a1e49ece1366d71182e8a8383a645fd591e160b5ef183429a348feaab39bcc
+      - anchor: https://ccdexplorer.io/testnet/transaction/28a0cb282f2c5efd685d3cad3c621250b09b48467882ce71a69118d14378dbdd
+      - record: https://ccdexplorer.io/testnet/transaction/64d946849df50054c67df43c9bbe78da7b6eaed9b1a88aace07c86a52e494fd5
+      - signed verdict (`scheme: sponsored-transfer`): https://vouch.mdloglabs.org/api/verify/0xbd676e3dbeb326fa5b239a995fd366f459cc4a15c27201a9141084f93283077d.json
   - **Check the record yourself** with one MCP call: `get_metadata(token_id=1802, key="audit:JyP9U6UDxsrDLriNzDVQR", network="testnet")` on https://agent-registry-mcp.concordium.com/mcp
   - **Verify a verdict's signature against Vouch's on-chain keys:** https://vouch.mdloglabs.org/api/verify/0x993e4fe17003dc23a60bce2d1d95030a83fc89a91b76c84ce90c1abfcaefbbe3.json
 

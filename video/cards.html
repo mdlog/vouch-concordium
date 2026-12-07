@@ -2,41 +2,57 @@
 <meta charset="utf-8">
 <title>cards</title>
 <!-- Title and end cards at 1920 × 1080, drawn over the app (outside its zoomed <body>) in the app's own
-     "case file" palette and type. The font URL is the app's, so it comes from the page's cache. -->
-<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Commissioner:wght@300;400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+     dark console palette and type. The font URL is the app's, so it comes from the page's cache. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 <style>
-  :root { --paper:#f3efe6; --card:#fbf9f4; --ink:#16140f; --ink-2:#4a463d; --ink-3:#8a8475; --rule:#d6cfbf; --fail:#c4291c; --pass:#1f6b45; --ccd:#0d3b66;
-    --display:'Gloock', 'Times New Roman', serif; --body:'Commissioner', system-ui, sans-serif; --mono:'Spline Sans Mono', 'DejaVu Sans Mono', monospace; }
-  html, body { margin:0; width:100vw; height:100vh; color:var(--ink); overflow:hidden; font-family:var(--body);
-    background: radial-gradient(1400px 700px at 85% -10%, #fffaf0 0%, transparent 60%),
-      repeating-linear-gradient(0deg, transparent 0 39px, rgba(22,20,15,.035) 39px 40px), var(--paper); }
-  .card { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 200px 120px; box-sizing:border-box; opacity:0; transition:opacity .35s ease; }
+  :root { --bg:#07090e; --panel:#0d121b; --line:#1b2331; --line-2:#263043; --text:#e8edf5; --text-2:#a5afc0; --text-3:#6c788c;
+    --accent:#4f8cff; --accent-2:#86aeff; --ok:#34d399; --bad:#f87171;
+    --sans:'Geist', system-ui, sans-serif; --mono:'Geist Mono', 'DejaVu Sans Mono', monospace; }
+  html, body { margin:0; width:100vw; height:100vh; color:var(--text); overflow:hidden; font-family:var(--sans); background:var(--bg); -webkit-font-smoothing:antialiased; }
+  body::before { content:''; position:absolute; inset:0;
+    background: radial-gradient(1200px 620px at 78% -10%, rgba(79,140,255,.22), transparent 70%), radial-gradient(900px 500px at 0% 110%, rgba(52,211,153,.07), transparent 70%); }
+  body::after { content:''; position:absolute; inset:0; opacity:.9;
+    background-image: linear-gradient(rgba(134,174,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(134,174,255,.06) 1px, transparent 1px);
+    background-size: 60px 60px; -webkit-mask-image: radial-gradient(ellipse 60% 70% at 35% 45%, #000 15%, transparent 75%); }
+  .card { position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; justify-content:center; padding:0 200px 110px; box-sizing:border-box; opacity:0; transition:opacity .35s ease; }
   .card.on { opacity:1; }
-  .eyebrow { font:500 22px/1.2 var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--ink-3); }
-  h1 { font:400 210px/.9 var(--display); letter-spacing:-.02em; margin:34px 0 30px; }
-  .sub { font:300 50px/1.25 var(--body); color:var(--ink-2); max-width:24ch; }
-  .sub em { font-style:normal; color:var(--fail); font-weight:500; }
-  .sub b { color:var(--pass); font-weight:500; }
-  .stamp { position:absolute; right:250px; top:290px; width:250px; height:250px; border-radius:50%; border:7px double var(--fail); color:var(--fail);
-    display:grid; place-items:center; text-align:center; transform:rotate(-11deg); }
-  .stamp .g { font:400 130px/.85 var(--display); display:block; }
-  .stamp .l { font:600 16px var(--mono); letter-spacing:.2em; text-transform:uppercase; }
-  .foot { position:absolute; left:200px; right:200px; bottom:130px; display:flex; justify-content:space-between; border-top:2px solid var(--ink); padding-top:24px;
-    font:500 22px/1.4 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ink-2); }
-  .links { display:grid; gap:20px; font:400 32px/1.25 var(--mono); margin-top:46px; }
-  .links span { display:inline-block; width:8.2em; color:var(--ink-3); }
-  .links b { font-weight:500; color:var(--ccd); }
+  .brand { display:flex; align-items:center; gap:22px; }
+  .brand svg { width:92px; height:92px; }
+  .kicker { display:inline-flex; align-items:center; gap:14px; font:500 24px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--accent-2); }
+  .kicker::before { content:''; width:28px; height:2px; background:currentColor; }
+  h1 { font:600 176px/1 var(--sans); letter-spacing:-.045em; margin:0; }
+  .sub { font:400 50px/1.25 var(--sans); letter-spacing:-.02em; color:var(--text-2); max-width:25ch; margin-top:40px; }
+  .sub em { font-style:normal; color:transparent; background:linear-gradient(92deg,#9ec0ff,#4f8cff); -webkit-background-clip:text; background-clip:text; }
+  .seal { position:absolute; right:250px; top:360px; width:280px; height:280px; display:grid; place-items:center; text-align:center; }
+  .seal svg { position:absolute; inset:0; width:100%; height:100%; }
+  .seal .g { display:block; font:700 140px/.9 var(--sans); letter-spacing:-.04em; color:var(--text-3); }
+  .seal .l { display:block; margin-top:10px; font:500 20px var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--text-3); }
+  .foot { position:absolute; left:200px; right:200px; bottom:120px; display:flex; justify-content:space-between; border-top:1px solid var(--line-2); padding-top:26px;
+    font:500 22px/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--text-3); }
+  .links { display:grid; gap:18px; font:400 32px/1.25 var(--mono); margin-top:56px; padding:34px 40px; border:1px solid var(--line); border-radius:22px; background:rgba(13,18,27,.75); max-width:1300px; }
+  .links span { display:inline-block; width:8.2em; color:var(--text-3); }
+  .links b { font-weight:500; color:var(--accent-2); }
+  #end h1 { font-size:128px; }
 </style>
 <div class="card" id="title">
-  <div class="eyebrow">Concordium Trusted Agents Hackathon · Encode Club</div>
-  <h1>Vouch</h1>
-  <div class="sub">Security audits for AI agents: <b>paid over x402</b>, <em>recorded on Concordium</em>.</div>
-  <div class="stamp"><div><span class="g">?</span><span class="l">pending</span></div></div>
+  <div class="kicker">Concordium Trusted Agents Hackathon · Encode Club</div>
+  <div class="brand" style="margin-top:40px">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b97ff"/><stop offset="1" stop-color="#2a5bd6"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg)"/><path d="M16 6.5l8 3v6.2c0 5-3.4 8.6-8 10.3-4.6-1.7-8-5.3-8-10.3V9.5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.4 16.1l2.5 2.5 4.8-5.1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>Vouch</h1>
+  </div>
+  <div class="sub">Security audits for AI agents: paid over x402, <em>recorded on Concordium</em>.</div>
+  <div class="seal">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#263043" stroke-width="5" stroke-dasharray="3 5"/></svg>
+    <div><span class="g">?</span><span class="l">pending</span></div>
+  </div>
   <div class="foot"><span>Live on Concordium testnet</span><span>CIS-8004 · x402 · Agent Registry MCP</span></div>
 </div>
 <div class="card" id="end">
-  <div class="eyebrow">Every transaction in this video is on Concordium testnet</div>
-  <h1>Vouch</h1>
+  <div class="kicker">Every transaction in this video is on Concordium testnet</div>
+  <div class="brand" style="margin-top:36px">
+    <svg viewBox="0 0 32 32" aria-hidden="true" style="width:76px;height:76px"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b97ff"/><stop offset="1" stop-color="#2a5bd6"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg2)"/><path d="M16 6.5l8 3v6.2c0 5-3.4 8.6-8 10.3-4.6-1.7-8-5.3-8-10.3V9.5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.4 16.1l2.5 2.5 4.8-5.1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>Vouch</h1>
+  </div>
   <div class="links">
     <div><span>live</span><b id="host"></b></div>
     <div><span>Vouch agent</span><b id="vouch"></b></div>

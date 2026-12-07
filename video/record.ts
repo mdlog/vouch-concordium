@@ -51,7 +51,7 @@ const initScript = (appOrigin: string) => `
       if (document.getElementById("__cursor")) return;
       const c = document.createElement("div");
       c.id = "__cursor";
-      c.style.cssText = "position:fixed;left:-100px;top:-100px;width:24px;height:24px;border:3px solid #0d3b66;border-radius:50%;box-shadow:0 0 0 2px rgba(251,249,244,.9);pointer-events:none;z-index:2147483647;transform:translate(-50%,-50%);transition:transform .12s ease;";
+      c.style.cssText = "position:fixed;left:-100px;top:-100px;width:24px;height:24px;border:3px solid #ffffff;border-radius:50%;box-shadow:0 0 0 2px rgba(7,9,14,.85),0 0 14px rgba(79,140,255,.65);pointer-events:none;z-index:2147483647;transform:translate(-50%,-50%);transition:transform .12s ease;";
       document.documentElement.appendChild(c);
       document.addEventListener("mousemove", (e) => { c.style.left = e.clientX + "px"; c.style.top = e.clientY + "px"; }, true);
       document.addEventListener("mousedown", () => { c.style.transform = "translate(-50%,-50%) scale(.6)"; }, true);

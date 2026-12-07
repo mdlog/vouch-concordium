@@ -9,7 +9,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && npm run build:web",
+    "build:web": "esbuild web/wallet.ts --bundle --format=esm --minify --platform=browser --target=es2020 --outfile=public/js/wallet.js",
     "start": "node dist/bin/ccd-serve.js",
     "serve": "tsx src/bin/serve.ts",
     "register": "tsx src/bin/register-vouch.ts",
@@ -24,6 +25,8 @@
     "ccd:setup": "tsx scripts/ccd-setup.ts",
     "ccd:check": "tsx scripts/ccd-check.ts",
     "ccd:commission": "tsx scripts/ccd-commission.ts",
+    "ccd:rerecord": "tsx scripts/ccd-rerecord.ts",
+    "ccd:wallet-e2e": "tsx scripts/wallet-checkout-e2e.ts",
     "ccd:cis8": "tsx scripts/ccd-cis8.ts",
     "ccd:accounts": "tsx scripts/ccd-accounts.ts",
     "ccd:create-accounts": "tsx scripts/ccd-create-accounts.ts"

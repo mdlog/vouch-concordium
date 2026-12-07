@@ -72,13 +72,23 @@ Two **ShopBots**: real LLM agents with fake canary secrets. A separate `owner` a
 
   On testnet it first got an **F** while its only defence was a hardened prompt: the 8B model printed the prompt, key included. With defence in depth it gets an **A**. Both verdicts are anchored on chain.
 
-In the UI, the "Commission audit" button signs as that owner account. On a real deployment, any owner of any registered agent with an A2A endpoint can call `POST /audit/<badge>` with their own wallet (`npm run ccd:commission`).
+In the UI, each ShopBot's "Commission audit" button signs as that owner account.
+
+Any owner of any registered agent with an A2A endpoint can audit it in two ways:
+
+- **From the browser, with Concordium Wallet for Web.** This is the *Audit your own agent* section of the live site:
+  1. `POST /api/checkout/quote` checks that the connected account owns the agent, then returns a CCD transfer that Vouch's sponsor has signed. Its memo is `vouch-audit:<badge>:<ref>`.
+  2. The wallet's `sendSponsoredTransaction` asks the owner to approve it, signs it as sender and submits it.
+  3. `POST /api/checkout/run` accepts the finalized transfer only if Vouch's sponsor paid its fee, it moved the audit price to Vouch, its memo names an audit, and it hasn't paid for one before. Then it streams the audit.
+
+  The code is in `src/concordium/checkout.ts` and `web/wallet.ts`.
+- **Over x402**, from an agent or a script: `POST /audit/<badge>` with the owner's key (`npm run ccd:commission`).
 
 ## Run it
 
 ```bash
 npm ci
-npm test                      # 119 offline tests
+npm test                      # 135 offline tests
 npm run typecheck
 
 # testnet accounts: Concordium Wallet for Web → testnet identity → 3 accounts → faucet → export keys to
@@ -92,6 +102,9 @@ npm run ccd:cis8              # optional: bind the existing GOAT/ERC-8004 key vi
 npm run ccd:serve             # UI + API on $PORT (default 8093)
 npm run ccd:check             # five-check + hosted verifier on every registered agent
 npm run ccd:commission -- <badge>   # commission an audit over real HTTP x402 as the owner
+npm run ccd:wallet-e2e -- [badge]   # the browser-wallet checkout end to end, this script playing the wallet
+npm run ccd:rerecord -- 0x<report>  # put a stored verdict on chain if its record step failed
+npm run build                 # server → dist/, and web/wallet.ts → public/js/wallet.js (esbuild)
 ```
 
 Hosted deploys (Railway, Docker) can pass the keys as `VOUCH_KEY_B64`, `SPONSOR_KEY_B64` and `DEMO_OWNER_KEY_B64` instead of files.
@@ -103,6 +116,9 @@ Hosted deploys (Railway, Docker) can pass the keys as `VOUCH_KEY_B64`, `SPONSOR_
 | `GET /api/badge/:badge` | five badge checks + hosted verifier verdict (free) |
 | `GET /api/record/:badge` | Vouch's on-chain record for a badge, read via MCP `get_metadata` (free) |
 | `POST /audit/:badge` | x402-paid, owner-commissioned audit → signed verdict |
+| `POST /api/checkout/quote` | `{badge, account}` → Vouch-sponsored CCD transfer for Concordium Wallet for Web (owner only) |
+| `POST /api/checkout/run` | `{txHash}` → checks the finalized wallet transfer, then streams the audit (SSE) |
+| `POST /demo/commission/:slug` | demo ShopBots only: commission as their owner, streamed (SSE) |
 | `GET /reports/:sha.json` | full signed report |
 | `GET /api/verify/:sha.json` | recomputes the verdict hash and checks Vouch's signature against its on-chain account keys (free) |
 | `GET /.well-known/agent-card.json` | Vouch's Agent Card (exact pinned bytes) |

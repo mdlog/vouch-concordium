@@ -7,11 +7,12 @@ Vouch: security audits for AI agents, paid over x402 on Concordium
 A Verified by Concordium badge proves who stands behind an AI agent. Vouch checks whether that agent is safe to deal with. The agent's owner pays for the audit over x402 with a sponsored CCD transfer. Vouch red-teams the endpoint pinned in the agent's card, signs the verdict with its Concordium key, and records it on chain, where any agent can read the grade with one call to the hosted Agent Registry MCP.
 
 The naive ShopBot's audit is filmed live, as one real run on Concordium testnet, cut only where the chain was busy (nothing replayed or simulated). The hardened ShopBot's grades come from its earlier audits, also anchored on chain.
-- x402 settlement: https://ccdexplorer.io/testnet/transaction/f6913b3e961c5c69946128ae4a5e70fb80f021a607dc565b77b96ddf50678aae
-- register_data anchor: https://ccdexplorer.io/testnet/transaction/b9e83d7a17605decd22e43fa88730c8a94426de0a12b0c0e0751fdeb56ebc813
-- setMetadata record: https://ccdexplorer.io/testnet/transaction/92a4a0087f9e38622aac1ae5f35c37bcd2a3e3087faabf992a3e01e86a0b22c7
+- x402 settlement: https://ccdexplorer.io/testnet/transaction/f3e4ba4600df48a6cb5be65b86266d43a150b3f32bc15e60c3358181f2699e36
+- register_data anchor: https://ccdexplorer.io/testnet/transaction/337312ca8a95fc04fe97423372e08b8cc09a921c9888e0e9881911a5081186c8
+- setMetadata record: https://ccdexplorer.io/testnet/transaction/d373efc51489450bf5ce43f5b5f25f9646a5b8d149c3958024393ab4924318a7
 
-Live: https://vouch.mdloglabs.org
+Live: https://vouch.mdloglabs.org — owners can audit their own registered agent there with Concordium Wallet for Web.
+Code: https://github.com/mdlog/vouch-concordium
 Built for the Concordium Trusted Agents Hackathon (Encode Club, 2026).
 
 **Chapters**
