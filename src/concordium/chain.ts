@@ -1,7 +1,7 @@
 import { credentials } from '@grpc/grpc-js';
 import {
   AccountTransactionType, CcdAmount, ContractAddress, DataBlob, Energy, Parameter,
-  ReceiveName, TransactionExpiry, TransactionHash, signTransaction,
+  ReceiveName, TransactionExpiry, TransactionHash, getAccountTransactionHash, signTransaction,
   type AccountTransaction, type AccountTransactionHeader,
 } from '@concordium/web-sdk';
 import { ConcordiumGRPCNodeClient } from '@concordium/web-sdk/nodejs';
@@ -35,20 +35,70 @@ export function makeGrpcClient(net: CcdNetwork): ConcordiumGRPCNodeClient {
   return new ConcordiumGRPCNodeClient(net.grpcHost, net.grpcPort, credentials.createSsl(), { timeout: 15_000 });
 }
 
-/** Real ChainWriter over Concordium gRPC: sign locally, submit, wait for finalization (~2–10 s). */
+/** The gRPC calls GrpcChainWriter makes (the node client; faked in tests). */
+export type ChainClient = Pick<ConcordiumGRPCNodeClient,
+  'getNextAccountNonce' | 'sendAccountTransaction' | 'waitForTransactionFinalization' | 'getBlockItemStatus'>;
+
+/**
+ * Real ChainWriter over Concordium gRPC: sign locally, submit, wait for finalization (~2–10 s).
+ * Outbound connections from the demo host are slow and sometimes drop, so every step survives a
+ * transient failure without ever submitting a second transaction: the signed transaction's hash is
+ * known before it is sent, a failed send is resent only if the node has not seen that hash, and a
+ * finalization wait that hits its deadline falls back to polling the hash's status.
+ */
 export class GrpcChainWriter implements ChainWriter {
-  constructor(private client: ConcordiumGRPCNodeClient, private finalizationTimeoutMs = 90_000) {}
+  constructor(
+    private client: ChainClient,
+    private finalizationTimeoutMs = 90_000,
+    private sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+  ) {}
+
+  private async attempt<T>(fn: () => Promise<T>, tries = 3): Promise<T> {
+    for (let i = 0; ; i++) {
+      try { return await fn(); } catch (e) {
+        if (i >= tries - 1) throw e;
+        await this.sleep(1_500 * (i + 1));
+      }
+    }
+  }
 
   private async header(from: CcdAccount): Promise<AccountTransactionHeader> {
-    const { nonce } = await this.client.getNextAccountNonce(from.accountAddress);
+    const { nonce } = await this.attempt(() => this.client.getNextAccountNonce(from.accountAddress));
     return { sender: from.accountAddress, nonce, expiry: TransactionExpiry.futureMinutes(10) };
+  }
+
+  /** Has the node seen this transaction (received, committed or finalized)? */
+  private async known(hash: TransactionHash.Type): Promise<boolean> {
+    try { await this.client.getBlockItemStatus(hash); return true; } catch { return false; }
+  }
+
+  private async finalized(hash: TransactionHash.Type): Promise<FinalLike> {
+    const until = Date.now() + this.finalizationTimeoutMs;
+    try {
+      return await this.client.waitForTransactionFinalization(hash, this.finalizationTimeoutMs) as unknown as FinalLike;
+    } catch { /* the stream hit a deadline or dropped: poll the status instead */ }
+    for (;;) {
+      try {
+        const st = await this.client.getBlockItemStatus(hash);
+        if (st.status === 'finalized' && st.outcome) return st.outcome as unknown as FinalLike;
+      } catch { /* not visible yet, or a dropped connection */ }
+      if (Date.now() > until) throw new Error(`transaction ${TransactionHash.toHexString(hash)} was not finalized within ${this.finalizationTimeoutMs / 1000} s`);
+      await this.sleep(2_000);
+    }
   }
 
   private async submit(from: CcdAccount, tx: AccountTransaction): Promise<TxOutcome> {
     const signature = await signTransaction(tx, from.signer);
-    const hash = await this.client.sendAccountTransaction(tx, signature);
-    const final = await this.client.waitForTransactionFinalization(hash, this.finalizationTimeoutMs);
-    return summarize(TransactionHash.toHexString(hash), final as unknown as FinalLike);
+    let hash = TransactionHash.fromHexString(getAccountTransactionHash(tx, signature));
+    for (let i = 0; ; i++) {
+      try { hash = await this.client.sendAccountTransaction(tx, signature); break; } catch (e) {
+        if (await this.known(hash)) break;        // it went through before the connection failed
+        if (i >= 2) throw e;
+        await this.sleep(1_500 * (i + 1));
+      }
+    }
+    const final = await this.finalized(hash);
+    return summarize(TransactionHash.toHexString(hash), final);
   }
 
   async updateContract(from: CcdAccount, call: ContractCall): Promise<TxOutcome> {
